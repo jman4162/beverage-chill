@@ -1,0 +1,11 @@
+{
+  "note": "Air speeds are assumptions. Placement factors are fitted by scripts/fit_placement.py to the Butts & Murillo (2023) unwrapped-bottle times; range_factor is an assumption within their 15-31 % replicate spread.",
+  "presets": [
+    {"name": "restricted", "air_speed_m_s": 0.0, "placement_factor": 1.0, "range_factor": 0.25, "fitted": false,
+     "note": "assumption: still air, like a bottle in a lidded bin or a crowded shelf"},
+    {"name": "typical", "air_speed_m_s": 0.3, "placement_factor": 1.0, "range_factor": 0.25, "fitted": false,
+     "note": "assumption: 0.3 m/s, an open shelf away from the fan"},
+    {"name": "fan", "air_speed_m_s": 2.5, "placement_factor": 1.0, "range_factor": 0.25, "fitted": false,
+     "note": "assumption: 2.5 m/s, in line with the evaporator fan"}
+  ]
+}
