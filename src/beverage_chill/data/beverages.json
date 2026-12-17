@@ -142,6 +142,26 @@
       ]
     },
     {
+      "id": "hazy-ipa",
+      "label": "Hazy IPA",
+      "category": "beer",
+      "abv_pct": 7.5,
+      "original_gravity": 1.0725,
+      "solids_pct": 0.0,
+      "sweetener": "extract",
+      "carbonated": true,
+      "serving_f": [
+        45,
+        50
+      ],
+      "serving_source": "AHA IPA row",
+      "serving_is_assumption": false,
+      "sources": [
+        "BJCP 2021 Beer Style Guidelines, 21C Hazy IPA: OG 1.060-1.085, ABV 6-9 %; midpoints used",
+        "American Homebrewers Association, Proper Beer Serving Temperatures (after Mosher, Tasting Beer): IPA row; hazy IPA is not listed separately (assumption that the IPA range applies)"
+      ]
+    },
+    {
       "id": "dark-lager",
       "label": "Dark lager",
       "category": "beer",

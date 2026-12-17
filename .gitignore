@@ -24,3 +24,6 @@ data_cache/
 .DS_Store
 .idea/
 .vscode/
+
+# Notebook HTML exports (regenerate with jupyter nbconvert --to html)
+examples/*.html

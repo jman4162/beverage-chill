@@ -69,3 +69,14 @@ def test_default_target_is_lower_bound() -> None:
     assert "assum" in default_target_c(get_beverage("cider"))[1]
     lo, hi = serving_range_c(get_beverage("wine-red")) or (0.0, 0.0)
     assert (lo, hi) == (pytest.approx(f_to_c(60)), pytest.approx(f_to_c(65)))
+
+
+def test_hazy_ipa_uses_bjcp_21c_midpoints() -> None:
+    from beverage_chill.freezing import freezing_point
+
+    hazy = get_beverage("hazy-ipa")
+    assert hazy.abv_pct == 7.5
+    assert hazy.original_gravity == 1.0725
+    assert hazy.serving_f == (45, 50)
+    assert any("21C" in s for s in hazy.sources)
+    assert -4.0 < freezing_point(hazy).celsius < freezing_point(get_beverage("ipa")).celsius

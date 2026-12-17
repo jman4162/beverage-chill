@@ -12,7 +12,7 @@ First version.
 - Validation against Butts & Murillo, SINTEF (2025) and Schulze Grachtrup et al. (2017), with the
   errors locked in tests.
 - Freezing points: brewing rule for beer, colligative sum for other drinks.
-- Catalog: 11 containers, 25 drinks with serving ranges.
+- Catalog: 11 containers, 26 drinks with serving ranges.
 - `estimate`, `compare_methods`, `towel_effect`, `calibrate` and saved freezer profiles.
 - Command line: `time`, `compare`, `towel`, `calibrate`, `styles`, `containers`, `--json`.
 - Optional `plot_curve` with the `viz` extra.
