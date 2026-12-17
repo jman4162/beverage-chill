@@ -389,7 +389,8 @@ def _cmd_calibrate(args: argparse.Namespace) -> int:
     )
     if saved:
         print(f"Saved as {profile.name!r} in {saved}.")
-        print(f"Use it with: beverage-chill {args.container} --profile {profile.name}")
+        extra = f" --profiles-file {args.profiles_file}" if args.profiles_file else ""
+        print(f"Use it with: beverage-chill {args.container} --profile {profile.name}{extra}")
     return 0
 
 

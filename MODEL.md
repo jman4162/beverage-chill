@@ -1,0 +1,185 @@
+# The beverage-chill model
+
+This file states what the code computes, where each equation comes from, which numbers are fitted,
+and what is assumed. Units inside the model are SI with temperatures in °C. Source files are
+named in brackets.
+
+## Nodes
+
+**Beverage.** One well-mixed node at temperature T_b. Its heat capacity is
+
+C = m_bev·cp_bev + m_container·cp_container
+
+The container's heat capacity is lumped with the drink because the walls are thin. Mass comes from
+the fill volume and the drink's density (998 − 1.3·ABV + 3.9·solids, kg/m³); cp from water,
+ethanol and dissolved solids. [`beverages.py`, `model.capacitance_j_k`]
+
+**Container wall.** Massless. Each step solves for the inner and outer wall temperatures that
+carry the same heat flux through three resistances in series:
+
+q = (T_b − T_∞) / (1/(h_i·A) + t/(k·A) + 1/(h_o·A))
+
+h_i is the liquid-side film, t/k the wall conduction (matters for glass and PET), and h_o the
+outside film. h_i and h_o depend on the wall temperatures, so the solve iterates (fixed point with
+0.5 relaxation, at most 80 iterations, tolerance 1e-7 K). [`model.solve_wall`]
+
+The heat-transfer area A is the wetted side (π·D_o·H_liquid) plus the base, plus the lid for cans
+(thin metal over a small headspace). Glass and PET bottles lose nothing through the neck in this
+model.
+
+**Wet towel (optional, experimental).** A node with enthalpy H, water mass m_w and paper mass m_p.
+H is measured from liquid water and paper at 0 °C:
+
+- H ≥ 0: T_t = H / (m_p·cp_p + m_w·cp_water), all liquid
+- −m_w·L_f ≤ H < 0: T_t = 0 °C, liquid fraction φ = 1 + H/(m_w·L_f)
+- H < −m_w·L_f: T_t = (H + m_w·L_f) / (m_p·cp_p + m_w·cp_ice), all ice
+
+The towel touches the outer wall with no contact resistance. It covers the side and base; a can's
+lid still loses heat straight to the air. [`model._simulate_towel`]
+
+dH/dt = q_wall − q_out − ṁ·(L_v + (1−φ)·L_f + h_w)
+
+q_out = f·(h_conv + h_rad)·A_w·(T_t − T_air)
+
+ṁ = h_m·A_w·max(0, ρ_v,sat(T_t) − RH·ρ_v,sat,air(T_air))
+
+h_w is the enthalpy of the water removed, so evaporation from ice costs the latent heat of
+sublimation. ρ_v,sat at the towel is over water while any liquid remains, over ice after. The
+freezer air is saturated over ice (RH = 1) unless set otherwise.
+
+## Heat-transfer coefficients
+
+All in [`correlations.py`]. Properties are evaluated at the film temperature.
+
+| Path | Correlation | Validity |
+|---|---|---|
+| Inside film, upright | Churchill & Chu (1975) vertical plate, length = liquid height: Nu = {0.825 + 0.387·Ra^(1/6) / [1 + (0.492/Pr)^(9/16)]^(8/27)}² | all Ra |
+| Inside film, lying | Churchill & Chu (1975) horizontal cylinder, length = inner diameter: Nu = {0.60 + 0.387·Ra^(1/6) / [1 + (0.559/Pr)^(9/16)]^(8/27)}² | Ra ≤ 1e12 |
+| Outside, natural | same two forms in air or bath liquid, outer diameter or liquid height | as above |
+| Outside, forced (air speed or stirred bath) | Churchill & Bernstein (1977): Nu = 0.3 + 0.62·Re^(1/2)·Pr^(1/3) / [1 + (0.4/Pr)^(2/3)]^(1/4) · [1 + (Re/282000)^(5/8)]^(4/5) | Re·Pr > 0.2 |
+| Mixed | h = (h_n³ + h_f³)^(1/3) (Churchill-Usagi blending) | assumption |
+| Radiation (air only) | h_r = ε·σ·(T_s² + T_∞²)·(T_s + T_∞), surroundings at air temperature | gray, view factor 1 |
+| Evaporation (towel) | Chilton-Colburn: h_m = h_conv / (ρ_air·cp_air·Le^(2/3)) | analogy |
+
+Inside the drink the expansion coefficient β comes from a water density fit with its maximum at
+3.99 °C, floored at 1e-6 1/K, so internal convection weakens near 4 °C. Beer's density maximum
+sits a little lower; the model uses pure water. [`properties.py`]
+
+Property fits: air from the ideal-gas law and Sutherland's law; water density from a Thiesen-type
+fit, viscosity from a Vogel-type equation, conductivity quadratic in T; saturation vapor pressure
+from Buck's equations over water and ice. Salt-ice brine uses constant properties for about
+20 wt% NaCl near −10 °C (ρ 1150 kg/m³, cp 3300 J/(kg K), k 0.52 W/(m K), μ 3e-3 Pa s,
+β 3.5e-4 1/K), an assumption.
+
+## The placement factor
+
+f multiplies the outside air coefficient (convection plus radiation). It stands in for everything
+the correlations leave out: shelf contact, neighbors blocking the view to cold walls, the probe in
+the center reading warmer than the mean. It is the only fitted number in the model.
+
+One value per freezer airflow preset, fitted to Butts & Murillo's unwrapped bottles
+(walk-in freezer, −21.1 °C, 70 °F to 45 °F) [`scripts/fit_placement.py`]:
+
+| Preset | Assumed air speed | Fitted f | Fitted to |
+|---|---|---|---|
+| restricted | 0 m/s (lidded bin) | 0.519 | 74.1 min |
+| typical | 0.3 m/s (floor, away from the fan) | 0.609 | 50.9 min |
+| fan | 2.5 m/s (in line with the fan) | 0.660 | 23.0 min |
+
+The air speeds are assumptions; Butts & Murillo describe positions, not speeds. All three factors
+are below 1 by a similar amount, so the textbook correlations overstate heat loss from a drink in
+a freezer by a factor of 1.5 to 1.9. Fridges, room air and baths use f = 1.
+
+By default f also scales the towel's mass-transfer coefficient, on the reasoning that the analogy
+holds for whatever boundary layer is really there. `Setup(h_m_uses_placement=False)` turns that
+off; the wet-towel docs page shows both.
+
+## Integration
+
+Pure-Python Dormand-Prince 5(4) with an embedded error estimate, rtol 1e-6, absolute tolerance
+1e-5 K on the drink (1e-2 J on towel enthalpy, 1e-7 g on towel water), largest step 60 s (20 s
+with a towel). Events (target reached, inner wall at the freezing point, bulk at the freezing
+point, towel fully frozen, towel dry) are located by bisection on single steps. Results are
+deterministic, so a port to another language can match `tests/golden/cases.json`.
+[`integrate.py`]
+
+`newton.py` holds the closed form t = τ·ln((T_0 − T_∞)/(T − T_∞)). The model reports the τ that
+reproduces its own predicted time ("equivalent time constant"); it does not predict with it.
+
+## Ranges
+
+The range is a sensitivity range, not a statistical interval:
+
+- Freezer with unknown airflow: from the fan-preset time to the restricted-preset time.
+- Known preset or custom air speed: f·(1 ± 0.25).
+- Fridge and room air: f·(1 ± 0.25). Baths: the outside coefficient times (1 ± 0.2).
+- Calibrated profile: f·(1 ± 0.15).
+
+The spreads 0.25, 0.2 and 0.15 are assumptions. "First check at" is the fast end of the range,
+rounded down to 5 min (to 1 min below 10 min).
+
+## Freezing point
+
+[`freezing.py`]
+
+- **Beer** with a known original gravity: the brewing rule of thumb FP = −(0.42·A + 0.04·E + 0.2)
+  °C, A = alcohol % by weight, E = original extract °P. The only readable statement of it is US
+  patent 9,903,644, which prints the sign wrong; its Table 1 values fit the negated form. The ASBC
+  method it probably comes from could not be accessed.
+- **Everything else**: the sum of colligative depressions. Ethanol-water from Lange's Handbook
+  (1967) up to 22.11 % w/w (stronger drinks raise an error), sugars as sucrose equivalents from
+  Goff (University of Guelph): high-fructose corn syrup 1.8, fructose 1.9, beer extract and wine
+  dry extract 1.0 (assumption), plus 0.2 °C for dissolved CO₂ in carbonated drinks.
+- The two methods agree within 0.5 °C for every beer style in the catalog (a test).
+- Wine against Purdue FS-54-W: the model gives 25.2, 23.8 and 22.5 °F for 10, 12 and 14 % ABV
+  where Purdue gives 25, 23 and 21 °F, so it runs up to 0.8 °C warm for strong wine.
+
+Freeze warnings start 1 °C above the computed point. Drinks can supercool below their freezing
+point and freeze when opened or bumped, so a predicted time to freezing is never a safe deadline.
+Freeze times are reported from the fast end of the range.
+
+## Serving temperatures
+
+Beer styles use the American Homebrewers Association table (after Mosher, *Tasting Beer*); wine
+uses Wine Spectator. Cider, soda and seltzer have no published source in the catalog and are
+marked as assumptions. The default target is the bottom of the range, since a drink warms in the
+glass. [`serving.py`, `data/beverages.json`]
+
+## Known biases and limits
+
+- Bath and fridge predictions use no fitted number. Ice water, salt-ice and fridges land within
+  13-20 % of SINTEF and Schulze Grachtrup; see `docs/validation.md`.
+- 8 °C water baths come out 32-46 % slow. Natural convection in water near its density maximum
+  is weak in the model; the measured baths may have been mixed by handling.
+- Baths are held at a constant temperature. A small ice-salt bath warms as it absorbs heat, so
+  the model is too fast there (−58 % against Schulze Grachtrup's bath of about 0.5 L of ice and
+  0.25 kg of salt).
+- Home freezers with bottles: +21 % and +39 % against SINTEF and Schulze Grachtrup, with assumed
+  bottle dimensions in both.
+- The drink is one well-mixed node. A center thermocouple, as in all three sources, reads warmer
+  than the mean once the drink stratifies near 4 °C.
+- Wet towel: matched two of three wrapped runs and was 25 % fast in front of a fan.
+- No shelf contact, no stacking, no door openings, no spinning, no snow.
+
+## Sources
+
+- Butts, R. & Murillo, A. (2023). Cooling Beer with a Wet Paper Towel. *Qeios*.
+  doi:10.32388/AARDLP.2
+- SINTEF (Thinn, 2025). What's the most efficient way to cool a drink? Blog post with Datawrapper
+  data: datawrapper.dwcdn.net/MDjWk/1 (can), datawrapper.dwcdn.net/2LPQr/1 (bottle).
+- Schulze Grachtrup, D., Kraken, M., van Elten, N. & Süllow, S. (2017). A setup for fast cooling
+  of liquids in sealed containers and at intermediate temperatures. arXiv:1702.07014.
+- Churchill, S. W. & Chu, H. H. S. (1975). Correlating equations for laminar and turbulent free
+  convection from a vertical plate; ... from a horizontal cylinder. *Int. J. Heat Mass Transfer*
+  18, 1323-1329 and 1049-1053.
+- Churchill, S. W. & Bernstein, M. (1977). A correlating equation for forced convection from gases
+  and liquids to a circular cylinder in crossflow. *J. Heat Transfer* 99, 300-306.
+- Lange's Handbook of Chemistry (1967), ethanol-water freezing points.
+- Goff, H. D. Freezing point depression of sucrose solutions, University of Guelph Dairy Science
+  and Technology Education Series.
+- Purdue University Extension FS-54-W, wine freezing points.
+- US patent 9,903,644 (beer freezing-point rule, Table 1).
+- American Homebrewers Association, beer serving temperatures; Wine Spectator serving guide.
+- Container dimensions: Crown beverage-can specifications, Cary Company glass-bottle
+  specifications, Aluminum Association can mass. Unsourced dimensions are marked in
+  `data/containers.json`.

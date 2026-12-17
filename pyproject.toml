@@ -36,10 +36,13 @@ beverage-chill = "beverage_chill.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/jman4162/beverage-chill"
+Documentation = "https://github.com/jman4162/beverage-chill/blob/main/MODEL.md"
+Source = "https://github.com/jman4162/beverage-chill"
 Issues = "https://github.com/jman4162/beverage-chill/issues"
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.10"]
+docs = ["mkdocs-material>=9.5", "mkdocstrings[python]>=0.24"]
 
 [tool.uv]
 default-groups = ["dev"]

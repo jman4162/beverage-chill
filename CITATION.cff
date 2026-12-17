@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "beverage-chill: physics-based estimates of how long a drink takes to chill"
+authors:
+  - family-names: Hodge
+    given-names: John
+version: 0.1.0
+date-released: 2026-12-17
+license: MIT
+repository-code: "https://github.com/jman4162/beverage-chill"
+keywords:
+  - heat transfer
+  - beverage
+  - freezer
+  - natural convection

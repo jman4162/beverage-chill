@@ -1,0 +1,34 @@
+site_name: beverage-chill
+site_description: How long a drink takes to chill, and when it could freeze.
+repo_url: https://github.com/jman4162/beverage-chill
+theme:
+  name: material
+  features:
+    - content.code.copy
+nav:
+  - Home: index.md
+  - Command line: cli.md
+  - Model: model.md
+  - Validation: validation.md
+  - Wet paper towel: wet-towel.md
+  - Freezing and safety: freezing.md
+  - Serving temperatures: serving.md
+  - Python API: api.md
+markdown_extensions:
+  - tables
+  - admonition
+  - pymdownx.snippets:
+      base_path: ["."]
+      check_paths: true
+  - pymdownx.superfences
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [src]
+          options:
+            show_source: false
+            docstring_style: google
+exclude_docs: |
+  superpowers/
