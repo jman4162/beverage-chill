@@ -64,3 +64,12 @@ def test_event_already_past_at_start_is_recorded_at_zero() -> None:
     ev = Event("below", lambda t, y: y[0] - 2.0)
     sol = solve(lambda t, y: [-y[0]], [1.0], 1.0, events=[ev])
     assert sol.events["below"] == 0.0
+
+
+def test_summation_is_plain_left_to_right() -> None:
+    # Python 3.12 made sum() of floats compensated, so results differed from 3.11. The integrator
+    # adds left to right so every Python version (and a port) gets the same bits.
+    from beverage_chill.integrate import _total
+
+    values = [1e16, 1.0, -1e16]
+    assert _total(values) == (1e16 + 1.0) + -1e16

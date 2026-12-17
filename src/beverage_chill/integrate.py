@@ -7,7 +7,7 @@ results step for step.
 from __future__ import annotations
 
 import math
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 
 RHS = Callable[[float, Sequence[float]], list[float]]
@@ -55,6 +55,15 @@ class Solution:
     terminated_by: str | None = None
 
 
+def _total(values: Iterable[float]) -> float:
+    """Left-to-right float addition. From Python 3.12 the built-in sum is compensated, so results
+    would differ by version; plain addition gives the same bits everywhere and is easy to port."""
+    acc = 0.0
+    for v in values:
+        acc += v
+    return acc
+
+
 def _step(
     rhs: RHS, t: float, y: Sequence[float], h: float, k1: list[float]
 ) -> tuple[list[float], list[float], list[float]]:
@@ -63,11 +72,11 @@ def _step(
     ks = [k1]
     for stage in range(1, 7):
         coeffs = _A[stage]
-        yi = [y[i] + h * sum(a * ks[j][i] for j, a in enumerate(coeffs)) for i in range(n)]
+        yi = [y[i] + h * _total(a * ks[j][i] for j, a in enumerate(coeffs)) for i in range(n)]
         if stage == 6:
             y_new = yi
         ks.append(rhs(t + _C[stage] * h, yi))
-    err = [h * sum(e * ks[j][i] for j, e in enumerate(_E)) for i in range(n)]
+    err = [h * _total(e * ks[j][i] for j, e in enumerate(_E)) for i in range(n)]
     return y_new, err, ks[6]
 
 
@@ -147,7 +156,9 @@ def solve(
         h = min(h, max_step, t_end - t)
         y_new, err, k7 = _step(rhs, t, y, h, k1)
         norm = math.sqrt(
-            sum((err[i] / (atols[i] + rtol * max(abs(y[i]), abs(y_new[i])))) ** 2 for i in range(n))
+            _total(
+                (err[i] / (atols[i] + rtol * max(abs(y[i]), abs(y_new[i])))) ** 2 for i in range(n)
+            )
             / n
         )
         if not (math.isfinite(norm) and all(math.isfinite(v) for v in k7)):
