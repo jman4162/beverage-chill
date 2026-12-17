@@ -231,7 +231,7 @@
     },
     {
       "id": "sintef-can-freezer",
-      "source": "Thinn (SINTEF blog, Dec 2025), What's the most efficient way to cool a drink?, CSV datawrapper.dwcdn.net/MDjWk/1",
+      "source": "SINTEF (Thinn) 2025, What's the most efficient way to cool a drink? (blog), can CSV datawrapper.dwcdn.net/MDjWk/1",
       "role": "out_of_sample",
       "description": "330 mL can, home freezer -20 °C",
       "beverage": "water",
@@ -249,7 +249,7 @@
     },
     {
       "id": "sintef-can-icewater",
-      "source": "Thinn (SINTEF blog, Dec 2025), What's the most efficient way to cool a drink?, CSV datawrapper.dwcdn.net/MDjWk/1",
+      "source": "SINTEF (Thinn) 2025, What's the most efficient way to cool a drink? (blog), can CSV datawrapper.dwcdn.net/MDjWk/1",
       "role": "no_fit",
       "description": "330 mL can, ice water",
       "beverage": "water",
@@ -265,7 +265,7 @@
     },
     {
       "id": "sintef-can-saltice",
-      "source": "Thinn (SINTEF blog, Dec 2025), What's the most efficient way to cool a drink?, CSV datawrapper.dwcdn.net/MDjWk/1",
+      "source": "SINTEF (Thinn) 2025, What's the most efficient way to cool a drink? (blog), can CSV datawrapper.dwcdn.net/MDjWk/1",
       "role": "no_fit",
       "description": "330 mL can, salt-ice water -16 °C",
       "beverage": "water",
@@ -282,7 +282,7 @@
     },
     {
       "id": "sintef-can-fridge",
-      "source": "Thinn (SINTEF blog, Dec 2025), What's the most efficient way to cool a drink?, CSV datawrapper.dwcdn.net/MDjWk/1",
+      "source": "SINTEF (Thinn) 2025, What's the most efficient way to cool a drink? (blog), can CSV datawrapper.dwcdn.net/MDjWk/1",
       "role": "no_fit",
       "description": "330 mL can, fridge 4 °C, to 9 °C",
       "beverage": "water",
@@ -299,7 +299,7 @@
     },
     {
       "id": "sintef-can-water8",
-      "source": "Thinn (SINTEF blog, Dec 2025), What's the most efficient way to cool a drink?, CSV datawrapper.dwcdn.net/MDjWk/1",
+      "source": "SINTEF (Thinn) 2025, What's the most efficient way to cool a drink? (blog), can CSV datawrapper.dwcdn.net/MDjWk/1",
       "role": "no_fit",
       "description": "330 mL can, 8 °C water bath, to 9 °C",
       "beverage": "water",
@@ -316,7 +316,7 @@
     },
     {
       "id": "sintef-bottle-freezer",
-      "source": "Thinn (SINTEF blog, Dec 2025), bottle CSV datawrapper.dwcdn.net/2LPQr/1",
+      "source": "SINTEF (Thinn) 2025, What's the most efficient way to cool a drink? (blog), bottle CSV datawrapper.dwcdn.net/2LPQr/1",
       "role": "out_of_sample",
       "description": "1.5 L bottle, home freezer -20 °C",
       "beverage": "water",
@@ -351,7 +351,7 @@
     },
     {
       "id": "sintef-bottle-icewater",
-      "source": "Thinn (SINTEF blog, Dec 2025), bottle CSV datawrapper.dwcdn.net/2LPQr/1",
+      "source": "SINTEF (Thinn) 2025, What's the most efficient way to cool a drink? (blog), bottle CSV datawrapper.dwcdn.net/2LPQr/1",
       "role": "no_fit",
       "description": "1.5 L bottle, ice water",
       "beverage": "water",
@@ -384,7 +384,7 @@
     },
     {
       "id": "sintef-bottle-fridge",
-      "source": "Thinn (SINTEF blog, Dec 2025), bottle CSV datawrapper.dwcdn.net/2LPQr/1",
+      "source": "SINTEF (Thinn) 2025, What's the most efficient way to cool a drink? (blog), bottle CSV datawrapper.dwcdn.net/2LPQr/1",
       "role": "no_fit",
       "description": "1.5 L bottle, fridge 4 °C, to 9 °C",
       "beverage": "water",
@@ -418,7 +418,7 @@
     },
     {
       "id": "sintef-bottle-water8",
-      "source": "Thinn (SINTEF blog, Dec 2025), bottle CSV datawrapper.dwcdn.net/2LPQr/1",
+      "source": "SINTEF (Thinn) 2025, What's the most efficient way to cool a drink? (blog), bottle CSV datawrapper.dwcdn.net/2LPQr/1",
       "role": "no_fit",
       "description": "1.5 L bottle, 8 °C water bath, to 9 °C",
       "beverage": "water",
@@ -452,7 +452,7 @@
     },
     {
       "id": "sg-freezer",
-      "source": "Schulze Grachtrup, Kraken, van Elten & Süllow, arXiv:1702.07014, Fig. 5 and Sec. III.2",
+      "source": "Schulze Grachtrup et al. 2017, A setup for fast cooling of liquids in sealed containers, arXiv:1702.07014, Fig. 5 and Sec. III.2",
       "role": "out_of_sample",
       "description": "0.5 L glass bottle, household freezer -17 °C",
       "beverage": {
@@ -491,7 +491,7 @@
     },
     {
       "id": "sg-icewater",
-      "source": "Schulze Grachtrup, Kraken, van Elten & Süllow, arXiv:1702.07014, Fig. 5 and Sec. III.2",
+      "source": "Schulze Grachtrup et al. 2017, A setup for fast cooling of liquids in sealed containers, arXiv:1702.07014, Fig. 5 and Sec. III.2",
       "role": "no_fit",
       "description": "0.5 L glass bottle, ice water",
       "beverage": {
@@ -528,7 +528,7 @@
     },
     {
       "id": "sg-water-ice-salt",
-      "source": "Schulze Grachtrup, Kraken, van Elten & Süllow, arXiv:1702.07014, Fig. 5 and Sec. III.2",
+      "source": "Schulze Grachtrup et al. 2017, A setup for fast cooling of liquids in sealed containers, arXiv:1702.07014, Fig. 5 and Sec. III.2",
       "role": "no_fit",
       "description": "0.5 L glass bottle, water-ice-salt -20 °C",
       "beverage": {

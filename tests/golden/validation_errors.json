@@ -1,0 +1,17 @@
+{
+  "bm-restricted-unwrapped": 0.0,
+  "bm-typical-unwrapped": 0.0001,
+  "bm-fan-unwrapped": -0.0,
+  "sintef-can-freezer": -0.0127,
+  "sintef-can-icewater": 0.1635,
+  "sintef-can-saltice": 0.2027,
+  "sintef-can-fridge": -0.1562,
+  "sintef-can-water8": 0.3249,
+  "sintef-bottle-freezer": 0.2053,
+  "sintef-bottle-icewater": 0.1839,
+  "sintef-bottle-fridge": -0.1524,
+  "sintef-bottle-water8": 0.4572,
+  "sg-freezer": 0.3903,
+  "sg-icewater": -0.1253,
+  "sg-water-ice-salt": -0.5768
+}
