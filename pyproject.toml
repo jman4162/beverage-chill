@@ -1,0 +1,86 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "beverage-chill"
+version = "0.1.0"
+description = "Physics-based estimates of how long a beer or other drink takes to chill, checked against published measurements."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "John Hodge" }]
+keywords = ["beer", "heat-transfer", "newton-cooling", "freezer", "beverage", "physics"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Typing :: Typed",
+]
+# The model, data and CLI use only the standard library.
+dependencies = []
+
+[project.optional-dependencies]
+viz = ["matplotlib>=3.8"]
+docs = ["mkdocs-material>=9.5", "mkdocstrings[python]>=0.24"]
+
+[project.scripts]
+beverage-chill = "beverage_chill.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/jman4162/beverage-chill"
+Issues = "https://github.com/jman4162/beverage-chill/issues"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.10"]
+
+[tool.uv]
+default-groups = ["dev"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/beverage_chill"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/beverage_chill", "tests", "scripts", "README.md", "MODEL.md", "LICENSE", "CHANGELOG.md"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["docs/superpowers"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N", "SIM", "RUF"]
+# RUF001-003 flag Unicode symbols (° × − ρ) that physics docstrings use on purpose.
+ignore = ["E501", "RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.per-file-ignores]
+# Textbook symbols (Ra, Nu, Re, Pr, T_K) keep their usual capitalization.
+"src/beverage_chill/properties.py" = ["N803", "N806"]
+"src/beverage_chill/correlations.py" = ["N803", "N806"]
+"src/beverage_chill/model.py" = ["N803", "N806"]
+"src/beverage_chill/integrate.py" = ["N803", "N806"]
+"tests/*.py" = ["N802", "N803", "N806"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unused_ignores = true
+files = ["src"]
+
+[[tool.mypy.overrides]]
+module = ["matplotlib.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
