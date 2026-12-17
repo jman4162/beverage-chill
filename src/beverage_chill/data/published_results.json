@@ -1,0 +1,568 @@
+{
+  "note": "Measured times from published experiments. role=fit cases set the freezer placement presets; every other case is predicted without fitting. Snow and the ice-salt case with air gaps (Schulze Grachtrup) are out of scope.",
+  "cases": [
+    {
+      "id": "bm-restricted-unwrapped",
+      "source": "Butts & Murillo 2023, Cooling Beer with a Wet Paper Towel, Qeios doi:10.32388/AARDLP.2, Table I",
+      "role": "fit",
+      "description": "glass bottle, walk-in freezer, lidded bin (no airflow), unwrapped",
+      "beverage": "wheat",
+      "container": {
+        "id": "bm-bottle",
+        "label": "Bell's 12 oz glass bottle (Butts & Murillo)",
+        "volume_ml": 355,
+        "material": "glass",
+        "outer_diameter_mm": 62.15,
+        "height_mm": 228.6,
+        "empty_mass_g": 193.0,
+        "wall_thickness_mm": 2.15,
+        "emissivity": 0.9,
+        "metal_lid": false,
+        "sources": [
+          "Butts & Murillo 2023, Table III: beer width 5.785 cm, glass 0.215 cm"
+        ],
+        "assumptions": [
+          "beer width read as the inner diameter",
+          "355 mL fill",
+          "height and mass of a standard long-neck (Cary)",
+          "emissivity 0.90"
+        ]
+      },
+      "environment": {
+        "kind": "freezer",
+        "air_temp_c": -21.1,
+        "airflow": "restricted"
+      },
+      "towel": false,
+      "start_c": 21.1,
+      "target_c": 7.2,
+      "measured_s": 4446.0,
+      "note": "mean of 3-4 bottles; Bell's Bright White treated as a wheat beer (assumption)"
+    },
+    {
+      "id": "bm-typical-unwrapped",
+      "source": "Butts & Murillo 2023, Cooling Beer with a Wet Paper Towel, Qeios doi:10.32388/AARDLP.2, Table I",
+      "role": "fit",
+      "description": "glass bottle, walk-in freezer, on the floor (low airflow), unwrapped",
+      "beverage": "wheat",
+      "container": {
+        "id": "bm-bottle",
+        "label": "Bell's 12 oz glass bottle (Butts & Murillo)",
+        "volume_ml": 355,
+        "material": "glass",
+        "outer_diameter_mm": 62.15,
+        "height_mm": 228.6,
+        "empty_mass_g": 193.0,
+        "wall_thickness_mm": 2.15,
+        "emissivity": 0.9,
+        "metal_lid": false,
+        "sources": [
+          "Butts & Murillo 2023, Table III: beer width 5.785 cm, glass 0.215 cm"
+        ],
+        "assumptions": [
+          "beer width read as the inner diameter",
+          "355 mL fill",
+          "height and mass of a standard long-neck (Cary)",
+          "emissivity 0.90"
+        ]
+      },
+      "environment": {
+        "kind": "freezer",
+        "air_temp_c": -21.1,
+        "airflow": "typical"
+      },
+      "towel": false,
+      "start_c": 21.1,
+      "target_c": 7.2,
+      "measured_s": 3054.0,
+      "note": "mean of 3-4 bottles; Bell's Bright White treated as a wheat beer (assumption)"
+    },
+    {
+      "id": "bm-fan-unwrapped",
+      "source": "Butts & Murillo 2023, Cooling Beer with a Wet Paper Towel, Qeios doi:10.32388/AARDLP.2, Table I",
+      "role": "fit",
+      "description": "glass bottle, walk-in freezer, in line with the fan (high airflow), unwrapped",
+      "beverage": "wheat",
+      "container": {
+        "id": "bm-bottle",
+        "label": "Bell's 12 oz glass bottle (Butts & Murillo)",
+        "volume_ml": 355,
+        "material": "glass",
+        "outer_diameter_mm": 62.15,
+        "height_mm": 228.6,
+        "empty_mass_g": 193.0,
+        "wall_thickness_mm": 2.15,
+        "emissivity": 0.9,
+        "metal_lid": false,
+        "sources": [
+          "Butts & Murillo 2023, Table III: beer width 5.785 cm, glass 0.215 cm"
+        ],
+        "assumptions": [
+          "beer width read as the inner diameter",
+          "355 mL fill",
+          "height and mass of a standard long-neck (Cary)",
+          "emissivity 0.90"
+        ]
+      },
+      "environment": {
+        "kind": "freezer",
+        "air_temp_c": -21.1,
+        "airflow": "fan"
+      },
+      "towel": false,
+      "start_c": 21.1,
+      "target_c": 7.2,
+      "measured_s": 1380.0,
+      "note": "mean of 3-4 bottles; Bell's Bright White treated as a wheat beer (assumption)"
+    },
+    {
+      "id": "bm-restricted-wrapped",
+      "source": "Butts & Murillo 2023, Cooling Beer with a Wet Paper Towel, Qeios doi:10.32388/AARDLP.2, Table I",
+      "role": "out_of_sample",
+      "description": "glass bottle, walk-in freezer, lidded bin (no airflow), wet towel",
+      "beverage": "wheat",
+      "container": {
+        "id": "bm-bottle",
+        "label": "Bell's 12 oz glass bottle (Butts & Murillo)",
+        "volume_ml": 355,
+        "material": "glass",
+        "outer_diameter_mm": 62.15,
+        "height_mm": 228.6,
+        "empty_mass_g": 193.0,
+        "wall_thickness_mm": 2.15,
+        "emissivity": 0.9,
+        "metal_lid": false,
+        "sources": [
+          "Butts & Murillo 2023, Table III: beer width 5.785 cm, glass 0.215 cm"
+        ],
+        "assumptions": [
+          "beer width read as the inner diameter",
+          "355 mL fill",
+          "height and mass of a standard long-neck (Cary)",
+          "emissivity 0.90"
+        ]
+      },
+      "environment": {
+        "kind": "freezer",
+        "air_temp_c": -21.1,
+        "airflow": "restricted"
+      },
+      "towel": true,
+      "start_c": 21.1,
+      "target_c": 7.2,
+      "measured_s": 3420.0,
+      "note": "mean of 3-4 bottles; Bell's Bright White treated as a wheat beer (assumption)"
+    },
+    {
+      "id": "bm-typical-wrapped",
+      "source": "Butts & Murillo 2023, Cooling Beer with a Wet Paper Towel, Qeios doi:10.32388/AARDLP.2, Table I",
+      "role": "out_of_sample",
+      "description": "glass bottle, walk-in freezer, on the floor (low airflow), wet towel",
+      "beverage": "wheat",
+      "container": {
+        "id": "bm-bottle",
+        "label": "Bell's 12 oz glass bottle (Butts & Murillo)",
+        "volume_ml": 355,
+        "material": "glass",
+        "outer_diameter_mm": 62.15,
+        "height_mm": 228.6,
+        "empty_mass_g": 193.0,
+        "wall_thickness_mm": 2.15,
+        "emissivity": 0.9,
+        "metal_lid": false,
+        "sources": [
+          "Butts & Murillo 2023, Table III: beer width 5.785 cm, glass 0.215 cm"
+        ],
+        "assumptions": [
+          "beer width read as the inner diameter",
+          "355 mL fill",
+          "height and mass of a standard long-neck (Cary)",
+          "emissivity 0.90"
+        ]
+      },
+      "environment": {
+        "kind": "freezer",
+        "air_temp_c": -21.1,
+        "airflow": "typical"
+      },
+      "towel": true,
+      "start_c": 21.1,
+      "target_c": 7.2,
+      "measured_s": 2238.0,
+      "note": "mean of 3-4 bottles; Bell's Bright White treated as a wheat beer (assumption)"
+    },
+    {
+      "id": "bm-fan-wrapped",
+      "source": "Butts & Murillo 2023, Cooling Beer with a Wet Paper Towel, Qeios doi:10.32388/AARDLP.2, Table I",
+      "role": "out_of_sample",
+      "description": "glass bottle, walk-in freezer, in line with the fan (high airflow), wet towel",
+      "beverage": "wheat",
+      "container": {
+        "id": "bm-bottle",
+        "label": "Bell's 12 oz glass bottle (Butts & Murillo)",
+        "volume_ml": 355,
+        "material": "glass",
+        "outer_diameter_mm": 62.15,
+        "height_mm": 228.6,
+        "empty_mass_g": 193.0,
+        "wall_thickness_mm": 2.15,
+        "emissivity": 0.9,
+        "metal_lid": false,
+        "sources": [
+          "Butts & Murillo 2023, Table III: beer width 5.785 cm, glass 0.215 cm"
+        ],
+        "assumptions": [
+          "beer width read as the inner diameter",
+          "355 mL fill",
+          "height and mass of a standard long-neck (Cary)",
+          "emissivity 0.90"
+        ]
+      },
+      "environment": {
+        "kind": "freezer",
+        "air_temp_c": -21.1,
+        "airflow": "fan"
+      },
+      "towel": true,
+      "start_c": 21.1,
+      "target_c": 7.2,
+      "measured_s": 1362.0,
+      "note": "mean of 3-4 bottles; Bell's Bright White treated as a wheat beer (assumption)"
+    },
+    {
+      "id": "sintef-can-freezer",
+      "source": "Thinn (SINTEF blog, Dec 2025), What's the most efficient way to cool a drink?, CSV datawrapper.dwcdn.net/MDjWk/1",
+      "role": "out_of_sample",
+      "description": "330 mL can, home freezer -20 °C",
+      "beverage": "water",
+      "container": "can-330ml",
+      "environment": {
+        "kind": "freezer",
+        "air_temp_c": -20.0,
+        "airflow": "unknown"
+      },
+      "towel": false,
+      "start_c": 20.4,
+      "target_c": 5.0,
+      "measured_s": 3648.0,
+      "note": "single run, center thermocouple; crossing time from the published CSV"
+    },
+    {
+      "id": "sintef-can-icewater",
+      "source": "Thinn (SINTEF blog, Dec 2025), What's the most efficient way to cool a drink?, CSV datawrapper.dwcdn.net/MDjWk/1",
+      "role": "no_fit",
+      "description": "330 mL can, ice water",
+      "beverage": "water",
+      "container": "can-330ml",
+      "environment": {
+        "kind": "ice-water"
+      },
+      "towel": false,
+      "start_c": 20.6,
+      "target_c": 5.0,
+      "measured_s": 672.0,
+      "note": "single run, center thermocouple; crossing time from the published CSV"
+    },
+    {
+      "id": "sintef-can-saltice",
+      "source": "Thinn (SINTEF blog, Dec 2025), What's the most efficient way to cool a drink?, CSV datawrapper.dwcdn.net/MDjWk/1",
+      "role": "no_fit",
+      "description": "330 mL can, salt-ice water -16 °C",
+      "beverage": "water",
+      "container": "can-330ml",
+      "environment": {
+        "kind": "salt-ice",
+        "temp_c": -16.0
+      },
+      "towel": false,
+      "start_c": 21.4,
+      "target_c": 5.0,
+      "measured_s": 144.0,
+      "note": "single run, center thermocouple; crossing time from the published CSV"
+    },
+    {
+      "id": "sintef-can-fridge",
+      "source": "Thinn (SINTEF blog, Dec 2025), What's the most efficient way to cool a drink?, CSV datawrapper.dwcdn.net/MDjWk/1",
+      "role": "no_fit",
+      "description": "330 mL can, fridge 4 °C, to 9 °C",
+      "beverage": "water",
+      "container": "can-330ml",
+      "environment": {
+        "kind": "fridge",
+        "air_temp_c": 4.0
+      },
+      "towel": false,
+      "start_c": 20.9,
+      "target_c": 9.0,
+      "measured_s": 9708.0,
+      "note": "single run, center thermocouple; crossing time from the published CSV"
+    },
+    {
+      "id": "sintef-can-water8",
+      "source": "Thinn (SINTEF blog, Dec 2025), What's the most efficient way to cool a drink?, CSV datawrapper.dwcdn.net/MDjWk/1",
+      "role": "no_fit",
+      "description": "330 mL can, 8 °C water bath, to 9 °C",
+      "beverage": "water",
+      "container": "can-330ml",
+      "environment": {
+        "kind": "water-bath",
+        "temp_c": 8.0
+      },
+      "towel": false,
+      "start_c": 20.9,
+      "target_c": 9.0,
+      "measured_s": 954.0,
+      "note": "single run, center thermocouple; crossing time from the published CSV"
+    },
+    {
+      "id": "sintef-bottle-freezer",
+      "source": "Thinn (SINTEF blog, Dec 2025), bottle CSV datawrapper.dwcdn.net/2LPQr/1",
+      "role": "out_of_sample",
+      "description": "1.5 L bottle, home freezer -20 °C",
+      "beverage": "water",
+      "container": {
+        "id": "sintef-bottle",
+        "label": "1.5 L bottle (SINTEF)",
+        "volume_ml": 1500,
+        "material": "pet",
+        "outer_diameter_mm": 90.0,
+        "height_mm": 330.0,
+        "empty_mass_g": 35.0,
+        "wall_thickness_mm": 0.3,
+        "emissivity": 0.9,
+        "metal_lid": false,
+        "sources": [
+          "Thinn (SINTEF blog): 1.5 L bottle of water"
+        ],
+        "assumptions": [
+          "PET, diameter 90 mm, height 330 mm, mass 35 g (typical, unsourced)"
+        ]
+      },
+      "environment": {
+        "kind": "freezer",
+        "air_temp_c": -20.0,
+        "airflow": "unknown"
+      },
+      "towel": false,
+      "start_c": 20.7,
+      "target_c": 5.0,
+      "measured_s": 5292.0,
+      "note": "single run, center thermocouple; crossing time from the published CSV"
+    },
+    {
+      "id": "sintef-bottle-icewater",
+      "source": "Thinn (SINTEF blog, Dec 2025), bottle CSV datawrapper.dwcdn.net/2LPQr/1",
+      "role": "no_fit",
+      "description": "1.5 L bottle, ice water",
+      "beverage": "water",
+      "container": {
+        "id": "sintef-bottle",
+        "label": "1.5 L bottle (SINTEF)",
+        "volume_ml": 1500,
+        "material": "pet",
+        "outer_diameter_mm": 90.0,
+        "height_mm": 330.0,
+        "empty_mass_g": 35.0,
+        "wall_thickness_mm": 0.3,
+        "emissivity": 0.9,
+        "metal_lid": false,
+        "sources": [
+          "Thinn (SINTEF blog): 1.5 L bottle of water"
+        ],
+        "assumptions": [
+          "PET, diameter 90 mm, height 330 mm, mass 35 g (typical, unsourced)"
+        ]
+      },
+      "environment": {
+        "kind": "ice-water"
+      },
+      "towel": false,
+      "start_c": 20.9,
+      "target_c": 5.0,
+      "measured_s": 1416.0,
+      "note": "single run, center thermocouple; crossing time from the published CSV"
+    },
+    {
+      "id": "sintef-bottle-fridge",
+      "source": "Thinn (SINTEF blog, Dec 2025), bottle CSV datawrapper.dwcdn.net/2LPQr/1",
+      "role": "no_fit",
+      "description": "1.5 L bottle, fridge 4 °C, to 9 °C",
+      "beverage": "water",
+      "container": {
+        "id": "sintef-bottle",
+        "label": "1.5 L bottle (SINTEF)",
+        "volume_ml": 1500,
+        "material": "pet",
+        "outer_diameter_mm": 90.0,
+        "height_mm": 330.0,
+        "empty_mass_g": 35.0,
+        "wall_thickness_mm": 0.3,
+        "emissivity": 0.9,
+        "metal_lid": false,
+        "sources": [
+          "Thinn (SINTEF blog): 1.5 L bottle of water"
+        ],
+        "assumptions": [
+          "PET, diameter 90 mm, height 330 mm, mass 35 g (typical, unsourced)"
+        ]
+      },
+      "environment": {
+        "kind": "fridge",
+        "air_temp_c": 4.0
+      },
+      "towel": false,
+      "start_c": 20.8,
+      "target_c": 9.0,
+      "measured_s": 15924.0,
+      "note": "single run, center thermocouple; crossing time from the published CSV"
+    },
+    {
+      "id": "sintef-bottle-water8",
+      "source": "Thinn (SINTEF blog, Dec 2025), bottle CSV datawrapper.dwcdn.net/2LPQr/1",
+      "role": "no_fit",
+      "description": "1.5 L bottle, 8 °C water bath, to 9 °C",
+      "beverage": "water",
+      "container": {
+        "id": "sintef-bottle",
+        "label": "1.5 L bottle (SINTEF)",
+        "volume_ml": 1500,
+        "material": "pet",
+        "outer_diameter_mm": 90.0,
+        "height_mm": 330.0,
+        "empty_mass_g": 35.0,
+        "wall_thickness_mm": 0.3,
+        "emissivity": 0.9,
+        "metal_lid": false,
+        "sources": [
+          "Thinn (SINTEF blog): 1.5 L bottle of water"
+        ],
+        "assumptions": [
+          "PET, diameter 90 mm, height 330 mm, mass 35 g (typical, unsourced)"
+        ]
+      },
+      "environment": {
+        "kind": "water-bath",
+        "temp_c": 8.0
+      },
+      "towel": false,
+      "start_c": 20.8,
+      "target_c": 9.0,
+      "measured_s": 1884.0,
+      "note": "single run, center thermocouple; crossing time from the published CSV"
+    },
+    {
+      "id": "sg-freezer",
+      "source": "Schulze Grachtrup, Kraken, van Elten & Süllow, arXiv:1702.07014, Fig. 5 and Sec. III.2",
+      "role": "out_of_sample",
+      "description": "0.5 L glass bottle, household freezer -17 °C",
+      "beverage": {
+        "id": "water",
+        "abv_pct": 5.0
+      },
+      "container": {
+        "id": "sg-bottle",
+        "label": "0.5 L glass beer bottle (Schulze Grachtrup et al.)",
+        "volume_ml": 500,
+        "material": "glass",
+        "outer_diameter_mm": 67.64,
+        "height_mm": 255.0,
+        "empty_mass_g": 370.0,
+        "wall_thickness_mm": 3.55,
+        "emissivity": 0.9,
+        "metal_lid": false,
+        "sources": [
+          "arXiv:1702.07014 footnote 2: diameter 67.64 mm, wall 3.55 mm"
+        ],
+        "assumptions": [
+          "height 255 mm and mass 370 g of a typical 0.5 L European beer bottle",
+          "upright"
+        ]
+      },
+      "environment": {
+        "kind": "freezer",
+        "air_temp_c": -17.0,
+        "airflow": "unknown"
+      },
+      "towel": false,
+      "start_c": 20.0,
+      "target_c": 8.0,
+      "measured_s": 2400,
+      "note": "read from text and Fig. 5; start 293 K from a figure caption; 5 % ethanol in water"
+    },
+    {
+      "id": "sg-icewater",
+      "source": "Schulze Grachtrup, Kraken, van Elten & Süllow, arXiv:1702.07014, Fig. 5 and Sec. III.2",
+      "role": "no_fit",
+      "description": "0.5 L glass bottle, ice water",
+      "beverage": {
+        "id": "water",
+        "abv_pct": 5.0
+      },
+      "container": {
+        "id": "sg-bottle",
+        "label": "0.5 L glass beer bottle (Schulze Grachtrup et al.)",
+        "volume_ml": 500,
+        "material": "glass",
+        "outer_diameter_mm": 67.64,
+        "height_mm": 255.0,
+        "empty_mass_g": 370.0,
+        "wall_thickness_mm": 3.55,
+        "emissivity": 0.9,
+        "metal_lid": false,
+        "sources": [
+          "arXiv:1702.07014 footnote 2: diameter 67.64 mm, wall 3.55 mm"
+        ],
+        "assumptions": [
+          "height 255 mm and mass 370 g of a typical 0.5 L European beer bottle",
+          "upright"
+        ]
+      },
+      "environment": {
+        "kind": "ice-water"
+      },
+      "towel": false,
+      "start_c": 20.0,
+      "target_c": 8.0,
+      "measured_s": 870,
+      "note": "read from text and Fig. 5; start 293 K from a figure caption; 5 % ethanol in water"
+    },
+    {
+      "id": "sg-water-ice-salt",
+      "source": "Schulze Grachtrup, Kraken, van Elten & Süllow, arXiv:1702.07014, Fig. 5 and Sec. III.2",
+      "role": "no_fit",
+      "description": "0.5 L glass bottle, water-ice-salt -20 °C",
+      "beverage": {
+        "id": "water",
+        "abv_pct": 5.0
+      },
+      "container": {
+        "id": "sg-bottle",
+        "label": "0.5 L glass beer bottle (Schulze Grachtrup et al.)",
+        "volume_ml": 500,
+        "material": "glass",
+        "outer_diameter_mm": 67.64,
+        "height_mm": 255.0,
+        "empty_mass_g": 370.0,
+        "wall_thickness_mm": 3.55,
+        "emissivity": 0.9,
+        "metal_lid": false,
+        "sources": [
+          "arXiv:1702.07014 footnote 2: diameter 67.64 mm, wall 3.55 mm"
+        ],
+        "assumptions": [
+          "height 255 mm and mass 370 g of a typical 0.5 L European beer bottle",
+          "upright"
+        ]
+      },
+      "environment": {
+        "kind": "salt-ice",
+        "temp_c": -20.0
+      },
+      "towel": false,
+      "start_c": 20.0,
+      "target_c": 8.0,
+      "measured_s": 500,
+      "note": "read from text and Fig. 5; start 293 K from a figure caption; 5 % ethanol in water"
+    }
+  ]
+}

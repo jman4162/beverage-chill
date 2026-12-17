@@ -20,6 +20,7 @@ class PlacementPreset:
     range_factor: float
     fitted: bool
     note: str
+    fitted_to: str = ""
 
 
 @dataclass(frozen=True)
@@ -116,8 +117,8 @@ def medium_temp_c(env: Environment) -> float:
 def describe(env: Environment, units: str = "F") -> str:
     temp = format_temperature(medium_temp_c(env), units)
     if isinstance(env, LiquidBath):
-        name = "ice water" if env.kind == "ice-water" else "salt-ice bath"
-        return f"{name} {temp}"
+        names = {"ice-water": "ice water", "salt-ice": "salt-ice bath"}
+        return f"{names.get(env.kind, 'water bath')} {temp}"
     if env.kind == "freezer":
         return f"freezer {temp}, airflow {env.airflow}"
     return f"{env.kind} {temp}"
