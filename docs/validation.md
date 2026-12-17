@@ -29,7 +29,7 @@ Median absolute error: 0% over 3 cases.
 | bm-typical-wrapped | Butts & Murillo 2023 | glass bottle, walk-in freezer, on the floor (low airflow), wet towel | 37.3 | 38.0 | +2% |
 | bm-fan-wrapped | Butts & Murillo 2023 | glass bottle, walk-in freezer, in line with the fan (high airflow), wet towel | 22.7 | 17.0 | -25% |
 | sintef-can-freezer | SINTEF (Thinn) 2025 | 330 mL can, home freezer -20 °C | 60.8 | 60.0 | -1% |
-| sintef-bottle-freezer | SINTEF (Thinn) 2025 | 1.5 L bottle, home freezer -20 °C | 88.2 | 106.3 | +21% |
+| sintef-bottle-freezer | SINTEF (Thinn) 2025 | 1.5 L bottle, home freezer -20 °C | 88.2 | 106.2 | +20% |
 | sg-freezer | Schulze Grachtrup et al. 2017 | 0.5 L glass bottle, household freezer -17 °C | 40.0 | 55.6 | +39% |
 
 Median absolute error: 11% over 6 cases.
@@ -39,7 +39,7 @@ Median absolute error: 11% over 6 cases.
 | Case | Source | Setup | Measured (min) | Model (min) | Error |
 |---|---|---|---|---|---|
 | sintef-can-icewater | SINTEF (Thinn) 2025 | 330 mL can, ice water | 11.2 | 13.0 | +16% |
-| sintef-can-saltice | SINTEF (Thinn) 2025 | 330 mL can, salt-ice water -16 °C | 2.4 | 2.9 | +20% |
+| sintef-can-saltice | SINTEF (Thinn) 2025 | 330 mL can, salt-ice water -16 °C | 2.4 | 2.9 | +19% |
 | sintef-can-fridge | SINTEF (Thinn) 2025 | 330 mL can, fridge 4 °C, to 9 °C | 161.8 | 136.5 | -16% |
 | sintef-can-water8 | SINTEF (Thinn) 2025 | 330 mL can, 8 °C water bath, to 9 °C | 15.9 | 21.1 | +32% |
 | sintef-bottle-icewater | SINTEF (Thinn) 2025 | 1.5 L bottle, ice water | 23.6 | 27.9 | +18% |
@@ -54,7 +54,7 @@ Median absolute error: 18% over 9 cases.
 
 The freezer placement factors were fitted to three bottles in an industrial walk-in freezer.
 Applied unchanged to SINTEF's home freezer, they predict the 330 mL can within 1 %. They predict
-the two bottles in home freezers 21 % and 39 % too slow. Both bottles carry assumed dimensions
+the two bottles in home freezers 20 % and 39 % too slow. Both bottles carry assumed dimensions
 (the 1.5 L bottle's material and size, the 0.5 L bottle's height and mass), and both papers report
 a single run, so the miss could come from the model, the assumed geometry, or the freezer.
 
@@ -68,7 +68,7 @@ The wet-towel runs use the same fitted placement factors and towel inputs fixed 
 comparison. The model matches the two low-airflow runs (−1 %, +2 %) and is 25 % fast in front of
 the fan, where Butts & Murillo measured almost no towel benefit. See the wet-towel page.
 
-Bath and fridge cases use no fitted number. Ice water, salt-ice and the fridge land within 13-20 %.
+Bath and fridge cases use no fitted number. Ice water, salt-ice and the fridge land within 13-19 %.
 Two groups miss by more:
 
 - 8 °C water baths (+32 %, +46 %). Water near 4-8 °C barely changes density with temperature, so

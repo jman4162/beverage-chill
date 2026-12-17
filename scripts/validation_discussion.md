@@ -3,7 +3,7 @@
 
 The freezer placement factors were fitted to three bottles in an industrial walk-in freezer.
 Applied unchanged to SINTEF's home freezer, they predict the 330 mL can within 1 %. They predict
-the two bottles in home freezers 21 % and 39 % too slow. Both bottles carry assumed dimensions
+the two bottles in home freezers 20 % and 39 % too slow. Both bottles carry assumed dimensions
 (the 1.5 L bottle's material and size, the 0.5 L bottle's height and mass), and both papers report
 a single run, so the miss could come from the model, the assumed geometry, or the freezer.
 
@@ -17,7 +17,7 @@ The wet-towel runs use the same fitted placement factors and towel inputs fixed 
 comparison. The model matches the two low-airflow runs (−1 %, +2 %) and is 25 % fast in front of
 the fan, where Butts & Murillo measured almost no towel benefit. See the wet-towel page.
 
-Bath and fridge cases use no fitted number. Ice water, salt-ice and the fridge land within 13-20 %.
+Bath and fridge cases use no fitted number. Ice water, salt-ice and the fridge land within 13-19 %.
 Two groups miss by more:
 
 - 8 °C water baths (+32 %, +46 %). Water near 4-8 °C barely changes density with temperature, so

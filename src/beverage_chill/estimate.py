@@ -13,6 +13,7 @@ from beverage_chill.environments import (
     freezer,
     fridge,
     ice_bath,
+    load_presets,
     medium_temp_c,
     salt_ice_bath,
 )
@@ -121,11 +122,17 @@ def _range_setups(setup: Setup) -> tuple[Setup, Setup]:
     """(fast, slow) setups at the ends of the sensitivity range."""
     env = setup.environment
     if isinstance(env, AirEnvironment) and env.kind == "freezer" and env.airflow == "unknown":
+        # Span the fan and restricted presets, scaled by any factor the caller set in place of
+        # the typical preset's.
+        presets = load_presets()
+        scale = env.placement_factor / presets["typical"].placement_factor
         fast_env: Environment = replace(
-            freezer(env.air_temp_c, "fan"), relative_humidity=env.relative_humidity
+            freezer(env.air_temp_c, "fan", presets["fan"].placement_factor * scale),
+            relative_humidity=env.relative_humidity,
         )
         slow_env: Environment = replace(
-            freezer(env.air_temp_c, "restricted"), relative_humidity=env.relative_humidity
+            freezer(env.air_temp_c, "restricted", presets["restricted"].placement_factor * scale),
+            relative_humidity=env.relative_humidity,
         )
     else:
         f, spread = env.placement_factor, env.range_factor
@@ -139,8 +146,18 @@ def _minutes(seconds: float | None) -> float | None:
 
 
 def _check_at(low_minutes: float) -> float:
-    step = 5.0 if low_minutes >= 10.0 else 1.0
-    return max(1.0, math.floor(low_minutes / step) * step)
+    """The fast end of the range rounded down: to 5 min from 10 min, to 1 min from 1 min, else to
+    0.1 min. Never later than ``low_minutes``."""
+    if low_minutes >= 10.0:
+        step = 5.0
+    elif low_minutes >= 1.0:
+        step = 1.0
+    else:
+        step = 0.1
+    value = round(math.floor(low_minutes / step + 1e-9) * step, 1)
+    if value > low_minutes:
+        value -= step
+    return value if value > 0.0 else low_minutes
 
 
 def _time_range(setup: Setup, target_c: float) -> tuple[float | None, float | None]:

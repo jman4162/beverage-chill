@@ -98,3 +98,24 @@ def test_compare_and_towel_effect_shapes() -> None:
     rows = towel_effect("pilsner", "bottle-12oz", 21)
     assert [r.airflow for r in rows] == ["restricted", "typical", "fan"]
     assert all(r.change_pct is not None and r.change_pct < 0 for r in rows)
+
+
+def test_check_at_never_after_fast_end() -> None:
+    e = estimate("american-lager", "can-12oz", f_to_c(36), environment=salt_ice_bath(-16))
+    assert e.range_minutes is not None and e.check_at_minutes is not None
+    assert e.check_at_minutes <= e.range_minutes[0]
+    assert e.check_at_minutes > 0
+
+
+def test_wall_ice_warning_when_wall_starts_frozen() -> None:
+    e = estimate("american-lager", "can-12oz", 8.0, target_c=5.0, environment=salt_ice_bath(-10))
+    assert e.wall_freeze_minutes_fast == 0.0
+    assert "wall_ice" in codes(e)
+
+
+def test_unknown_airflow_range_respects_placement_factor() -> None:
+    e = estimate("ipa", "can-12oz", 21.1, environment=freezer(-18, "unknown", placement_factor=2.0))
+    assert e.minutes is not None and e.range_minutes is not None
+    lo, hi = e.range_minutes
+    assert lo < e.minutes < hi
+    assert e.check_at_minutes is not None and e.check_at_minutes <= lo

@@ -36,7 +36,10 @@ _E = (
 
 @dataclass(frozen=True)
 class Event:
-    """Root of ``func(t, y)``. direction −1 catches a + → − crossing, +1 the reverse, 0 both."""
+    """Root of ``func(t, y)``. direction −1 catches a + → − crossing, +1 the reverse, 0 both.
+
+    A direction −1 event whose function is already ≤ 0 at the start is recorded at t = 0.
+    """
 
     name: str
     func: Callable[[float, Sequence[float]], float]
@@ -118,12 +121,24 @@ def solve(
     if len(atols) != n:
         raise ValueError(f"atol has {len(atols)} entries for {n} state variables")
 
+    if not math.isfinite(t_end) or t_end < 0:
+        raise ValueError(f"t_end must be finite and non-negative, got {t_end}")
     t = 0.0
     y = [float(v) for v in y0]
+    if not all(math.isfinite(v) for v in y):
+        raise ValueError("integration failed: non-finite initial state")
     ts: list[float] = [t]
     ys: list[tuple[float, ...]] = [tuple(y)]
     found: dict[str, float] = {}
+    for event in events:
+        if event.direction < 0 and event.func(t, y) <= 0.0:
+            # A falling event that is already at or below zero has happened at t = 0.
+            found[event.name] = 0.0
+            if event.terminal:
+                return Solution(tuple(ts), tuple(ys), found, event.name)
     k1 = rhs(t, y)
+    if not all(math.isfinite(v) for v in k1):
+        raise ValueError("integration failed: the model produced a non-finite value at t = 0")
     h = min(first_step, max_step, t_end)
 
     for _ in range(max_steps):
@@ -135,6 +150,14 @@ def solve(
             sum((err[i] / (atols[i] + rtol * max(abs(y[i]), abs(y_new[i])))) ** 2 for i in range(n))
             / n
         )
+        if not (math.isfinite(norm) and all(math.isfinite(v) for v in k7)):
+            # A stage left the physical range; retry with a much shorter step.
+            h *= 0.25
+            if h < 1e-8:
+                raise ValueError(
+                    f"integration failed: the model produced a non-finite value at t = {t}"
+                )
+            continue
         if norm > 1.0:
             h *= max(0.2, 0.9 * norm**-0.2)
             if h < 1e-10:

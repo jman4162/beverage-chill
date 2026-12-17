@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 from beverage_chill._data import load_json
@@ -71,8 +72,8 @@ def freezer(
     """A freezer. ``airflow`` is a preset name, ``"unknown"`` or an air speed in m/s."""
     presets = load_presets()
     if isinstance(airflow, int | float) and not isinstance(airflow, bool):
-        if airflow < 0:
-            raise ValueError("air speed must not be negative")
+        if not math.isfinite(airflow) or airflow < 0:
+            raise ValueError("air speed must be a finite, non-negative number of m/s")
         base, speed, label = presets["typical"], float(airflow), "custom"
     elif airflow == "unknown":
         base = presets["typical"]
@@ -85,8 +86,8 @@ def freezer(
             f"airflow {airflow!r} must be unknown, restricted, typical, fan, or a speed in m/s"
         )
     factor = base.placement_factor if placement_factor is None else placement_factor
-    if factor <= 0:
-        raise ValueError("placement factor must be positive")
+    if not math.isfinite(factor) or factor <= 0:
+        raise ValueError("placement factor must be a finite, positive number")
     return AirEnvironment("freezer", air_temp_c, speed, factor, label, base.range_factor)
 
 

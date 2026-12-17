@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import sys
 from dataclasses import replace
@@ -170,11 +171,14 @@ def _airflow(text: str) -> str | float:
     if text in ("unknown", *AIRFLOW_PRESETS):
         return text
     try:
-        return float(text)
+        speed = float(text)
     except ValueError:
+        speed = math.nan
+    if not math.isfinite(speed):
         raise ValueError(
             f"airflow {text!r} must be unknown, restricted, typical, fan, or a speed in m/s"
-        ) from None
+        )
+    return speed
 
 
 def _profiles_path(args: argparse.Namespace) -> Path | None:

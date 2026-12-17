@@ -5,16 +5,16 @@
   "bm-restricted-wrapped": -0.0079,
   "bm-typical-wrapped": 0.0199,
   "bm-fan-wrapped": -0.2514,
-  "sintef-can-freezer": -0.0127,
-  "sintef-can-icewater": 0.1635,
-  "sintef-can-saltice": 0.2027,
+  "sintef-can-freezer": -0.0129,
+  "sintef-can-icewater": 0.1634,
+  "sintef-can-saltice": 0.1948,
   "sintef-can-fridge": -0.1562,
   "sintef-can-water8": 0.3249,
-  "sintef-bottle-freezer": 0.2053,
-  "sintef-bottle-icewater": 0.1839,
+  "sintef-bottle-freezer": 0.2046,
+  "sintef-bottle-icewater": 0.1827,
   "sintef-bottle-fridge": -0.1524,
   "sintef-bottle-water8": 0.4572,
   "sg-freezer": 0.3903,
-  "sg-icewater": -0.1253,
-  "sg-water-ice-salt": -0.5768
+  "sg-icewater": -0.1263,
+  "sg-water-ice-salt": -0.5784
 }

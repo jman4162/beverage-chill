@@ -15,7 +15,14 @@ from beverage_chill.environments import (
     medium_temp_c,
     salt_ice_bath,
 )
-from beverage_chill.model import Setup, capacitance_j_k, simulate, time_to_target_s
+from beverage_chill.model import (
+    Setup,
+    capacitance_j_k,
+    inside_h,
+    simulate,
+    solve_wall,
+    time_to_target_s,
+)
 
 
 def setup_for(
@@ -106,3 +113,50 @@ def test_lying_is_close_to_upright() -> None:
     lying = time_to_target_s(replace(setup_for(), orientation="lying"), 5.0)
     assert up is not None and lying is not None
     assert abs(lying / up - 1) < 0.3
+
+
+def test_wall_freeze_reported_when_wall_starts_frozen() -> None:
+    from beverage_chill.environments import salt_ice_bath
+    from beverage_chill.freezing import freezing_point
+
+    lager = get_beverage("american-lager")
+    setup = Setup(lager, get_container("can-12oz"), salt_ice_bath(-10), 8.0)
+    fp = freezing_point(lager).celsius
+    assert solve_wall(setup, 8.0).inner_wall_c < fp
+    r = simulate(setup, freezing_point_c=fp, t_end_s=600)
+    assert r.events["wall_freeze"] == 0.0
+
+
+@pytest.mark.parametrize(
+    ("container", "env_name", "lo", "hi"),
+    [
+        ("can-12oz", "salt", 11.0, 12.0),
+        ("can-12oz-sleek", "fan", 5.5, 6.5),
+        ("can-12oz", "salt", 2.0, 7.0),
+    ],
+)
+def test_wall_solution_converges_without_oscillation(
+    container: str, env_name: str, lo: float, hi: float
+) -> None:
+    from beverage_chill.environments import salt_ice_bath
+    from beverage_chill.model import outside_h
+
+    env = salt_ice_bath(-10) if env_name == "salt" else freezer(-18, "fan")
+    setup = Setup(get_beverage("american-lager"), get_container(container), env, 21.0)
+    c = setup.container
+    area = c.heat_transfer_area_m2()
+    medium = -10.0 if env_name == "salt" else -18.0
+    temps = [lo + 0.05 * i for i in range(round((hi - lo) / 0.05) + 1)]
+    qs = []
+    for t in temps:
+        w = solve_wall(setup, t)
+        assert solve_wall(setup, t) == w  # deterministic
+        inside = inside_h(setup, t, w.inner_wall_c) * area * (t - w.inner_wall_c)
+        outside = outside_h(setup, w.outer_wall_c, c.emissivity) * area * (w.outer_wall_c - medium)
+        assert inside == pytest.approx(w.q_w, rel=1e-6)
+        assert outside == pytest.approx(w.q_w, rel=1e-6)  # converged flux balance
+        qs.append(w.q_w)
+    # The old fixed-point solve flipped between branches at many temperatures. Near water's
+    # density maximum the balance can have two roots, so allow one switch, not oscillation.
+    jumps = sum(abs(b - a) > 0.05 * max(abs(a), abs(b)) for a, b in pairwise(qs))
+    assert jumps <= 1, qs

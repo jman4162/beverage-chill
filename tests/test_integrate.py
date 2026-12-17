@@ -43,3 +43,24 @@ def test_oscillator() -> None:
 def test_vector_atol_length_checked() -> None:
     with pytest.raises(ValueError):
         solve(newton_rhs, [21.0], 10.0, atol=[1e-6, 1e-6])
+
+
+def test_nan_rhs_raises_instead_of_hanging() -> None:
+    import math
+
+    with pytest.raises(ValueError, match="non-finite"):
+        solve(lambda t, y: [math.nan], [1.0], 10.0)
+
+
+def test_non_finite_end_time_rejected() -> None:
+    import math
+
+    for bad in (math.nan, math.inf):
+        with pytest.raises(ValueError, match="t_end"):
+            solve(lambda t, y: [-y[0]], [1.0], bad)
+
+
+def test_event_already_past_at_start_is_recorded_at_zero() -> None:
+    ev = Event("below", lambda t, y: y[0] - 2.0)
+    sol = solve(lambda t, y: [-y[0]], [1.0], 1.0, events=[ev])
+    assert sol.events["below"] == 0.0

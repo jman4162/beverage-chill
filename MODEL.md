@@ -148,13 +148,13 @@ glass. [`serving.py`, `data/beverages.json`]
 ## Known biases and limits
 
 - Bath and fridge predictions use no fitted number. Ice water, salt-ice and fridges land within
-  13-20 % of SINTEF and Schulze Grachtrup; see `docs/validation.md`.
+  13-19 % of SINTEF and Schulze Grachtrup; see `docs/validation.md`.
 - 8 °C water baths come out 32-46 % slow. Natural convection in water near its density maximum
   is weak in the model; the measured baths may have been mixed by handling.
 - Baths are held at a constant temperature. A small ice-salt bath warms as it absorbs heat, so
   the model is too fast there (−58 % against Schulze Grachtrup's bath of about 0.5 L of ice and
   0.25 kg of salt).
-- Home freezers with bottles: +21 % and +39 % against SINTEF and Schulze Grachtrup, with assumed
+- Home freezers with bottles: +20 % and +39 % against SINTEF and Schulze Grachtrup, with assumed
   bottle dimensions in both.
 - The drink is one well-mixed node. A center thermocouple, as in all three sources, reads warmer
   than the mean once the drink stratifies near 4 °C.

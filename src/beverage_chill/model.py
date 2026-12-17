@@ -40,6 +40,8 @@ from beverage_chill.properties import (
 )
 
 DEFAULT_T_END_S = 6 * 3600.0
+TOWEL_CLAMP_C = (-100.0, 100.0)
+"""Bounds on the towel temperature used inside the right-hand side (see ``_simulate_towel``)."""
 
 
 @dataclass(frozen=True)
@@ -163,33 +165,51 @@ def solve_wall(
 
     With ``outer_fixed_c`` the outer wall sits at that temperature (a towel in perfect contact)
     and there is no outside film. ``area_m2`` defaults to the container's heat-transfer area.
+
+    The inner wall temperature is found by a bracketing root search (Illinois method) on the
+    flux balance, which stays monotone even near water's density maximum where the inside film
+    coefficient changes quickly.
     """
     c = setup.container
     area = c.heat_transfer_area_m2() if area_m2 is None else area_m2
-    r_wall = c.wall_resistance_area() / area
-    medium = medium_temp_c(setup.environment) if outer_fixed_c is None else outer_fixed_c
-    if beverage_c == medium:
+    r_wall = max(c.wall_resistance_area() / area, 1e-12)
+    sink = medium_temp_c(setup.environment) if outer_fixed_c is None else outer_fixed_c
+    if beverage_c == sink or area <= 0.0:
         return WallSolution(0.0, beverage_c, beverage_c, math.nan, math.nan)
-    t_wi = beverage_c - 0.1 * (beverage_c - medium)
-    t_wo = medium + 0.5 * (beverage_c - medium)
-    h_i = h_o = math.nan
-    q = 0.0
-    for _ in range(80):
+
+    def balance(t_wi: float) -> tuple[float, float, float, float, float]:
         h_i = inside_h(setup, beverage_c, t_wi)
+        q_i = h_i * area * (beverage_c - t_wi)
         if outer_fixed_c is None:
+            t_wo = t_wi - q_i * r_wall
             h_o = outside_h(setup, t_wo, c.emissivity)
-            resistance = 1.0 / (h_i * area) + r_wall + 1.0 / (h_o * area)
+            q_o = h_o * area * (t_wo - sink)
         else:
-            resistance = 1.0 / (h_i * area) + r_wall
-        q = (beverage_c - medium) / resistance
-        new_wi = beverage_c - q / (h_i * area)
-        new_wo = medium + q / (h_o * area) if outer_fixed_c is None else outer_fixed_c
-        change = max(abs(new_wi - t_wi), abs(new_wo - t_wo))
-        t_wi = 0.5 * (t_wi + new_wi)
-        t_wo = 0.5 * (t_wo + new_wo)
-        if change < 1e-7:
+            t_wo, h_o = outer_fixed_c, math.nan
+            q_o = (t_wi - t_wo) / r_wall
+        return q_i - q_o, q_i, t_wo, h_i, h_o
+
+    a, b = sink, beverage_c
+    fa, fb = balance(a)[0], balance(b)[0]
+    best = balance(b)
+    x = b
+    for _ in range(100):
+        if fa == fb:
             break
-    return WallSolution(q, t_wi, t_wo, h_i, h_o)
+        x_new = b - fb * (b - a) / (fb - fa)
+        best = balance(x_new)
+        fx = best[0]
+        if fx == 0.0 or abs(x_new - x) < 1e-11 * (1.0 + abs(x_new)):
+            x = x_new
+            break
+        x = x_new
+        if fx * fb < 0.0:
+            a, fa = b, fb
+        else:
+            fa *= 0.5
+        b, fb = x_new, fx
+    _, q, t_wo, h_i, h_o = best
+    return WallSolution(q, x, t_wo, h_i, h_o)
 
 
 def simulate(
@@ -283,6 +303,10 @@ def _simulate_towel(
         beverage_c, enthalpy, water_g = y
         water_kg = max(water_g, 0.0) / 1000.0
         towel_c, phi = towel_state(enthalpy, water_kg, paper_kg, paper_cp)
+        # A trial integration stage can overshoot far outside the physical range once the towel
+        # has frozen and its heat capacity is small. Keep property evaluations finite; the step's
+        # error estimate then rejects the stage.
+        towel_c = min(max(towel_c, TOWEL_CLAMP_C[0]), TOWEL_CLAMP_C[1])
         wall = solve_wall(setup, beverage_c, outer_fixed_c=towel_c, area_m2=wrapped)
         q_lid = solve_wall(setup, beverage_c, area_m2=lid).q_w if lid > 0 else 0.0
         h_conv = outside_convection_h(setup, towel_c)

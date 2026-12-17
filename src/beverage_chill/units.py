@@ -5,6 +5,7 @@ The model works in °C, seconds and SI units. Everything here converts to or fro
 
 from __future__ import annotations
 
+import math
 import re
 
 ML_PER_US_FL_OZ = 29.5735295625
@@ -62,8 +63,8 @@ def parse_duration(text: str) -> float:
     except ValueError:
         pass
     else:
-        if minutes < 0:
-            raise ValueError(f"duration must not be negative: {text!r}")
+        if not math.isfinite(minutes) or minutes < 0:
+            raise ValueError(f"duration must be a finite, non-negative number: {text!r}")
         return minutes * 60.0
     parts = _DURATION_PART.findall(stripped)
     if not parts or _DURATION_PART.sub("", stripped).strip():

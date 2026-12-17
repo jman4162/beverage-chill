@@ -108,3 +108,20 @@ def test_towel_and_lists(capsys: pytest.CaptureFixture[str]) -> None:
     assert "Butts & Murillo" in out
     assert "ipa" in run(capsys, "styles")[1]
     assert "can-12oz" in run(capsys, "containers")[1]
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        ("can-12oz", "--airflow", "nan"),
+        ("can-12oz", "--airflow", "inf"),
+        ("calibrate", "can-12oz", "--after", "nan", "--measured", "50F"),
+        ("calibrate", "can-12oz", "--after", "inf", "--measured", "50F"),
+    ],
+)
+def test_non_finite_inputs_exit_2(
+    capsys: pytest.CaptureFixture[str], args: tuple[str, ...]
+) -> None:
+    code, _, err = run(capsys, *args)
+    assert code == 2
+    assert "error" in err

@@ -58,3 +58,28 @@ def test_towel_freezes_with_plateau() -> None:
 def test_towel_rejected_in_bath() -> None:
     with pytest.raises(ValueError, match="air"):
         simulate(replace(towel_setup(), environment=ice_bath()))
+
+
+@pytest.mark.parametrize(
+    ("container", "airflow", "water_g"),
+    [
+        ("can-12oz", "fan", 5.0),
+        ("can-12oz", "typical", 3.0),
+        ("pet-500ml", "typical", 5.0),
+        ("bottle-22oz", "restricted", 8.0),
+    ],
+)
+def test_small_towels_do_not_crash(container: str, airflow: str, water_g: float) -> None:
+    from beverage_chill.environments import freezer as make_freezer
+
+    setup = Setup(
+        get_beverage("american-lager"),
+        get_container(container),
+        make_freezer(-18, airflow),
+        21.1,
+        towel=Towel(water_g=water_g),
+    )
+    r = simulate(setup, target_c=0.6, t_end_s=4 * 3600)
+    assert r.terminated_by == "target"
+    assert r.curve.towel_c is not None
+    assert all(-30.0 < c < 25.0 for c in r.curve.towel_c)

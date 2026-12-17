@@ -98,8 +98,8 @@ def calibrate(
             f"(got start {start_c:.1f} °C, reading {measured_c:.1f} °C, freezer "
             f"{freezer_temp_c:.1f} °C)"
         )
-    if elapsed_s <= 0:
-        raise ValueError("elapsed time must be positive")
+    if not math.isfinite(elapsed_s) or elapsed_s <= 0:
+        raise ValueError("elapsed time must be a finite, positive number of seconds")
     cont = get_container(container) if isinstance(container, str) else container
     speed = load_presets()["typical"].air_speed_m_s
     setup = Setup(get_beverage(beverage), cont, freezer(freezer_temp_c, speed), start_c)
