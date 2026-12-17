@@ -109,7 +109,7 @@ def latent_vaporization(t_c: float) -> float:
 
 def vapor_diffusivity(t_c: float) -> float:
     """Diffusivity of water vapor in air at 1 atm (m²/s), power-law form (assumption)."""
-    return 2.26e-5 * ((t_c + KELVIN) / KELVIN) ** 1.81
+    return float(2.26e-5 * ((t_c + KELVIN) / KELVIN) ** 1.81)
 
 
 def lewis_number(t_c: float) -> float:
