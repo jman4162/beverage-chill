@@ -10,7 +10,7 @@ LOCKED = Path(__file__).parent / "golden" / "validation_errors.json"
 
 @pytest.fixture(scope="module")
 def rows() -> list:  # type: ignore[type-arg]
-    return validation_rows()
+    return validation_rows(include_towel=True)
 
 
 def test_fit_cases_reproduce(rows: list) -> None:  # type: ignore[type-arg]
@@ -33,3 +33,17 @@ def test_markdown_lists_every_case(rows: list) -> None:  # type: ignore[type-arg
         assert r.case_id in text
     assert "Median absolute error" in text
     assert "placement factor" in text
+
+
+def test_towel_comparison_rows() -> None:
+    from beverage_chill.validation import towel_comparison
+
+    rows = towel_comparison()
+    assert [r.airflow for r in rows] == ["restricted", "typical", "fan"]
+    for r in rows:
+        assert r.measured_plain_min > r.measured_towel_min
+        assert r.model_plain_min == pytest.approx(r.measured_plain_min, rel=1e-3)
+        assert r.model_towel_min < r.model_plain_min
+        assert r.evaporated_g > 0
+    unscaled = towel_comparison(h_m_uses_placement=False)
+    assert all(u.model_towel_min <= s.model_towel_min for u, s in zip(unscaled, rows, strict=True))

@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import statistics
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
-from beverage_chill.environments import load_presets
-from beverage_chill.published import load_published_cases, predicted_s
+from beverage_chill.environments import AirEnvironment, load_presets
+from beverage_chill.model import simulate
+from beverage_chill.published import PublishedCase, load_published_cases, predicted_s
 
 ROLE_TITLES = {
     "fit": "Fitted: these runs set the freezer placement factors",
@@ -26,8 +27,8 @@ class ValidationRow:
     rel_error: float | None
 
 
-def validation_rows(include_towel: bool = False) -> list[ValidationRow]:
-    """One row per published case. Towel cases join once the towel model exists."""
+def validation_rows(include_towel: bool = True) -> list[ValidationRow]:
+    """One row per published case."""
     rows: list[ValidationRow] = []
     for case in load_published_cases(include_towel=include_towel):
         predicted = predicted_s(case)
@@ -41,6 +42,50 @@ def validation_rows(include_towel: bool = False) -> list[ValidationRow]:
                 measured_min=case.measured_s / 60.0,
                 predicted_min=None if predicted is None else predicted / 60.0,
                 rel_error=error,
+            )
+        )
+    return rows
+
+
+@dataclass(frozen=True)
+class TowelRow:
+    """Butts & Murillo measured times next to the model, with and without a wet towel."""
+
+    airflow: str
+    measured_plain_min: float
+    measured_towel_min: float
+    model_plain_min: float
+    model_towel_min: float
+    evaporated_g: float
+
+
+def towel_comparison(h_m_uses_placement: bool = True) -> list[TowelRow]:
+    """One row per freezer airflow preset, from the Butts & Murillo cases."""
+    cases = [c for c in load_published_cases() if c.id.startswith("bm-")]
+
+    def airflow(case: PublishedCase) -> str:
+        env = case.setup.environment
+        assert isinstance(env, AirEnvironment)
+        return env.airflow
+
+    rows: list[TowelRow] = []
+    for name in ("restricted", "typical", "fan"):
+        plain = next(c for c in cases if airflow(c) == name and c.setup.towel is None)
+        wrapped = next(c for c in cases if airflow(c) == name and c.setup.towel is not None)
+        towel_setup = replace(wrapped.setup, h_m_uses_placement=h_m_uses_placement)
+        towel_case = replace(wrapped, setup=towel_setup)
+        plain_s, towel_s = predicted_s(plain), predicted_s(towel_case)
+        if plain_s is None or towel_s is None:
+            raise RuntimeError(f"model did not reach the target for the {name} airflow")
+        run = simulate(towel_setup, target_c=wrapped.target_c, t_end_s=towel_s + 1.0)
+        rows.append(
+            TowelRow(
+                airflow=name,
+                measured_plain_min=plain.measured_s / 60.0,
+                measured_towel_min=wrapped.measured_s / 60.0,
+                model_plain_min=plain_s / 60.0,
+                model_towel_min=towel_s / 60.0,
+                evaporated_g=run.extra["evaporated_g"],
             )
         )
     return rows

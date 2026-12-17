@@ -25,11 +25,14 @@ Median absolute error: 0% over 3 cases.
 
 | Case | Source | Setup | Measured (min) | Model (min) | Error |
 |---|---|---|---|---|---|
+| bm-restricted-wrapped | Butts & Murillo 2023 | glass bottle, walk-in freezer, lidded bin (no airflow), wet towel | 57.0 | 56.5 | -1% |
+| bm-typical-wrapped | Butts & Murillo 2023 | glass bottle, walk-in freezer, on the floor (low airflow), wet towel | 37.3 | 38.0 | +2% |
+| bm-fan-wrapped | Butts & Murillo 2023 | glass bottle, walk-in freezer, in line with the fan (high airflow), wet towel | 22.7 | 17.0 | -25% |
 | sintef-can-freezer | SINTEF (Thinn) 2025 | 330 mL can, home freezer -20 °C | 60.8 | 60.0 | -1% |
 | sintef-bottle-freezer | SINTEF (Thinn) 2025 | 1.5 L bottle, home freezer -20 °C | 88.2 | 106.3 | +21% |
 | sg-freezer | Schulze Grachtrup et al. 2017 | 0.5 L glass bottle, household freezer -17 °C | 40.0 | 55.6 | +39% |
 
-Median absolute error: 21% over 3 cases.
+Median absolute error: 11% over 6 cases.
 
 ## No fitting at all: baths and fridges
 
@@ -60,6 +63,10 @@ from a drink in a freezer by a factor of 1.5 to 1.9, about equally at every airf
 that scales all convection and radiation, such as the drink resting on a shelf, other food
 blocking the view to cold walls, or a center thermocouple lagging the mean temperature, fits that
 pattern better than wrong air-speed assumptions.
+
+The wet-towel runs use the same fitted placement factors and towel inputs fixed before the
+comparison. The model matches the two low-airflow runs (−1 %, +2 %) and is 25 % fast in front of
+the fan, where Butts & Murillo measured almost no towel benefit. See the wet-towel page.
 
 Bath and fridge cases use no fitted number. Ice water, salt-ice and the fridge land within 13-20 %.
 Two groups miss by more:

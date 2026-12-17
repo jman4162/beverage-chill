@@ -13,6 +13,10 @@ that scales all convection and radiation, such as the drink resting on a shelf, 
 blocking the view to cold walls, or a center thermocouple lagging the mean temperature, fits that
 pattern better than wrong air-speed assumptions.
 
+The wet-towel runs use the same fitted placement factors and towel inputs fixed before the
+comparison. The model matches the two low-airflow runs (−1 %, +2 %) and is 25 % fast in front of
+the fan, where Butts & Murillo measured almost no towel benefit. See the wet-towel page.
+
 Bath and fridge cases use no fitted number. Ice water, salt-ice and the fridge land within 13-20 %.
 Two groups miss by more:
 
