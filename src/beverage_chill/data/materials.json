@@ -1,0 +1,28 @@
+{
+  "materials": [
+    {
+      "id": "aluminum",
+      "k": 160.0,
+      "cp": 900.0,
+      "source": "assumption: typical handbook values for 3004 can-body alloy"
+    },
+    {
+      "id": "glass",
+      "k": 1.0,
+      "cp": 840.0,
+      "source": "assumption: soda-lime glass, handbook range 0.9-1.4 W/(m K)"
+    },
+    {
+      "id": "pet",
+      "k": 0.2,
+      "cp": 1200.0,
+      "source": "assumption: typical handbook values for PET"
+    },
+    {
+      "id": "paper",
+      "k": 0.1,
+      "cp": 1340.0,
+      "source": "assumption: cellulose paper"
+    }
+  ]
+}

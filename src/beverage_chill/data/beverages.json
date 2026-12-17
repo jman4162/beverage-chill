@@ -1,0 +1,499 @@
+{
+  "beverages": [
+    {
+      "id": "american-light-lager",
+      "label": "American light lager",
+      "category": "beer",
+      "abv_pct": 3.5,
+      "original_gravity": 1.034,
+      "solids_pct": 0.0,
+      "sweetener": "extract",
+      "carbonated": true,
+      "serving_f": [
+        33,
+        40
+      ],
+      "serving_source": "AHA",
+      "serving_is_assumption": false,
+      "sources": [
+        "BJCP 2021 Beer Style Guidelines, vital-statistics midpoints for ABV and OG",
+        "American Homebrewers Association, Proper Beer Serving Temperatures (after Mosher, Tasting Beer)"
+      ]
+    },
+    {
+      "id": "american-lager",
+      "label": "American lager",
+      "category": "beer",
+      "abv_pct": 4.75,
+      "original_gravity": 1.045,
+      "solids_pct": 0.0,
+      "sweetener": "extract",
+      "carbonated": true,
+      "serving_f": [
+        33,
+        40
+      ],
+      "serving_source": "AHA",
+      "serving_is_assumption": false,
+      "sources": [
+        "BJCP 2021 Beer Style Guidelines, vital-statistics midpoints for ABV and OG",
+        "American Homebrewers Association, Proper Beer Serving Temperatures (after Mosher, Tasting Beer)",
+        "AHA groups mainstream American lagers with light lagers"
+      ]
+    },
+    {
+      "id": "pilsner",
+      "label": "Pilsner / pale lager",
+      "category": "beer",
+      "abv_pct": 4.8,
+      "original_gravity": 1.047,
+      "solids_pct": 0.0,
+      "sweetener": "extract",
+      "carbonated": true,
+      "serving_f": [
+        38,
+        45
+      ],
+      "serving_source": "AHA",
+      "serving_is_assumption": false,
+      "sources": [
+        "BJCP 2021 Beer Style Guidelines, vital-statistics midpoints for ABV and OG",
+        "American Homebrewers Association, Proper Beer Serving Temperatures (after Mosher, Tasting Beer)"
+      ]
+    },
+    {
+      "id": "blonde-ale",
+      "label": "Blonde or cream ale",
+      "category": "beer",
+      "abv_pct": 4.65,
+      "original_gravity": 1.046,
+      "solids_pct": 0.0,
+      "sweetener": "extract",
+      "carbonated": true,
+      "serving_f": [
+        40,
+        45
+      ],
+      "serving_source": "AHA",
+      "serving_is_assumption": false,
+      "sources": [
+        "BJCP 2021 Beer Style Guidelines, vital-statistics midpoints for ABV and OG",
+        "American Homebrewers Association, Proper Beer Serving Temperatures (after Mosher, Tasting Beer)"
+      ]
+    },
+    {
+      "id": "wheat",
+      "label": "Wheat beer",
+      "category": "beer",
+      "abv_pct": 5.0,
+      "original_gravity": 1.0485,
+      "solids_pct": 0.0,
+      "sweetener": "extract",
+      "carbonated": true,
+      "serving_f": [
+        40,
+        50
+      ],
+      "serving_source": "AHA",
+      "serving_is_assumption": false,
+      "sources": [
+        "BJCP 2021 Beer Style Guidelines, vital-statistics midpoints for ABV and OG",
+        "American Homebrewers Association, Proper Beer Serving Temperatures (after Mosher, Tasting Beer)"
+      ]
+    },
+    {
+      "id": "pale-ale",
+      "label": "American pale ale",
+      "category": "beer",
+      "abv_pct": 5.35,
+      "original_gravity": 1.0525,
+      "solids_pct": 0.0,
+      "sweetener": "extract",
+      "carbonated": true,
+      "serving_f": [
+        45,
+        50
+      ],
+      "serving_source": "AHA",
+      "serving_is_assumption": false,
+      "sources": [
+        "BJCP 2021 Beer Style Guidelines, vital-statistics midpoints for ABV and OG",
+        "American Homebrewers Association, Proper Beer Serving Temperatures (after Mosher, Tasting Beer)"
+      ]
+    },
+    {
+      "id": "ipa",
+      "label": "IPA",
+      "category": "beer",
+      "abv_pct": 6.5,
+      "original_gravity": 1.063,
+      "solids_pct": 0.0,
+      "sweetener": "extract",
+      "carbonated": true,
+      "serving_f": [
+        45,
+        50
+      ],
+      "serving_source": "AHA",
+      "serving_is_assumption": false,
+      "sources": [
+        "BJCP 2021 Beer Style Guidelines, vital-statistics midpoints for ABV and OG",
+        "American Homebrewers Association, Proper Beer Serving Temperatures (after Mosher, Tasting Beer)"
+      ]
+    },
+    {
+      "id": "dark-lager",
+      "label": "Dark lager",
+      "category": "beer",
+      "abv_pct": 5.05,
+      "original_gravity": 1.052,
+      "solids_pct": 0.0,
+      "sweetener": "extract",
+      "carbonated": true,
+      "serving_f": [
+        45,
+        50
+      ],
+      "serving_source": "AHA",
+      "serving_is_assumption": false,
+      "sources": [
+        "BJCP 2021 Beer Style Guidelines, vital-statistics midpoints for ABV and OG",
+        "American Homebrewers Association, Proper Beer Serving Temperatures (after Mosher, Tasting Beer)"
+      ]
+    },
+    {
+      "id": "nitro-stout",
+      "label": "Nitro stout",
+      "category": "beer",
+      "abv_pct": 4.25,
+      "original_gravity": 1.04,
+      "solids_pct": 0.0,
+      "sweetener": "extract",
+      "carbonated": true,
+      "serving_f": [
+        40,
+        45
+      ],
+      "serving_source": "AHA",
+      "serving_is_assumption": false,
+      "sources": [
+        "BJCP 2021 Beer Style Guidelines, vital-statistics midpoints for ABV and OG",
+        "American Homebrewers Association, Proper Beer Serving Temperatures (after Mosher, Tasting Beer)"
+      ]
+    },
+    {
+      "id": "stout",
+      "label": "Stout",
+      "category": "beer",
+      "abv_pct": 6.0,
+      "original_gravity": 1.0625,
+      "solids_pct": 0.0,
+      "sweetener": "extract",
+      "carbonated": true,
+      "serving_f": [
+        45,
+        55
+      ],
+      "serving_source": "AHA",
+      "serving_is_assumption": false,
+      "sources": [
+        "BJCP 2021 Beer Style Guidelines, vital-statistics midpoints for ABV and OG",
+        "American Homebrewers Association, Proper Beer Serving Temperatures (after Mosher, Tasting Beer)"
+      ]
+    },
+    {
+      "id": "porter",
+      "label": "Porter",
+      "category": "beer",
+      "abv_pct": 5.65,
+      "original_gravity": 1.06,
+      "solids_pct": 0.0,
+      "sweetener": "extract",
+      "carbonated": true,
+      "serving_f": [
+        45,
+        55
+      ],
+      "serving_source": "AHA",
+      "serving_is_assumption": false,
+      "sources": [
+        "BJCP 2021 Beer Style Guidelines, vital-statistics midpoints for ABV and OG",
+        "American Homebrewers Association, Proper Beer Serving Temperatures (after Mosher, Tasting Beer)"
+      ]
+    },
+    {
+      "id": "belgian-tripel",
+      "label": "Belgian tripel",
+      "category": "beer",
+      "abv_pct": 8.5,
+      "original_gravity": 1.08,
+      "solids_pct": 0.0,
+      "sweetener": "extract",
+      "carbonated": true,
+      "serving_f": [
+        40,
+        45
+      ],
+      "serving_source": "AHA",
+      "serving_is_assumption": false,
+      "sources": [
+        "BJCP 2021 Beer Style Guidelines, vital-statistics midpoints for ABV and OG",
+        "American Homebrewers Association, Proper Beer Serving Temperatures (after Mosher, Tasting Beer)"
+      ]
+    },
+    {
+      "id": "belgian-dubbel",
+      "label": "Belgian dubbel",
+      "category": "beer",
+      "abv_pct": 6.8,
+      "original_gravity": 1.0685,
+      "solids_pct": 0.0,
+      "sweetener": "extract",
+      "carbonated": true,
+      "serving_f": [
+        50,
+        55
+      ],
+      "serving_source": "AHA",
+      "serving_is_assumption": false,
+      "sources": [
+        "BJCP 2021 Beer Style Guidelines, vital-statistics midpoints for ABV and OG",
+        "American Homebrewers Association, Proper Beer Serving Temperatures (after Mosher, Tasting Beer)"
+      ]
+    },
+    {
+      "id": "doppelbock",
+      "label": "Doppelbock / strong lager",
+      "category": "beer",
+      "abv_pct": 8.5,
+      "original_gravity": 1.092,
+      "solids_pct": 0.0,
+      "sweetener": "extract",
+      "carbonated": true,
+      "serving_f": [
+        50,
+        55
+      ],
+      "serving_source": "AHA",
+      "serving_is_assumption": false,
+      "sources": [
+        "BJCP 2021 Beer Style Guidelines, vital-statistics midpoints for ABV and OG",
+        "American Homebrewers Association, Proper Beer Serving Temperatures (after Mosher, Tasting Beer)"
+      ]
+    },
+    {
+      "id": "na-beer",
+      "label": "Non-alcoholic beer",
+      "category": "beer",
+      "abv_pct": 0.4,
+      "original_gravity": 1.03,
+      "solids_pct": 0.0,
+      "sweetener": "extract",
+      "carbonated": true,
+      "serving_f": [
+        38,
+        45
+      ],
+      "serving_source": null,
+      "serving_is_assumption": true,
+      "sources": [
+        "assumption: ABV 0.4 %, OG 1.030; serving range borrowed from pale lagers"
+      ]
+    },
+    {
+      "id": "cider",
+      "label": "Hard cider",
+      "category": "cider",
+      "abv_pct": 6.0,
+      "original_gravity": null,
+      "solids_pct": 2.0,
+      "sweetener": "fructose",
+      "carbonated": true,
+      "serving_f": [
+        40,
+        50
+      ],
+      "serving_source": null,
+      "serving_is_assumption": true,
+      "sources": [
+        "assumption: ABV 6 %, 2 °Brix residual sugar; no published serving range found"
+      ]
+    },
+    {
+      "id": "hard-seltzer",
+      "label": "Hard seltzer",
+      "category": "seltzer",
+      "abv_pct": 5.0,
+      "original_gravity": null,
+      "solids_pct": 0.5,
+      "sweetener": "sucrose",
+      "carbonated": true,
+      "serving_f": [
+        35,
+        40
+      ],
+      "serving_source": null,
+      "serving_is_assumption": true,
+      "sources": [
+        "assumption: ABV 5 %, 0.5 °Brix; no published serving range found"
+      ]
+    },
+    {
+      "id": "cola",
+      "label": "Cola",
+      "category": "soda",
+      "abv_pct": 0.0,
+      "original_gravity": null,
+      "solids_pct": 10.6,
+      "sweetener": "hfcs",
+      "carbonated": true,
+      "serving_f": [
+        34,
+        38
+      ],
+      "serving_source": null,
+      "serving_is_assumption": true,
+      "sources": [
+        "assumption: 10.6 °Brix HFCS; serving range from secondary sources only"
+      ]
+    },
+    {
+      "id": "water",
+      "label": "Water",
+      "category": "water",
+      "abv_pct": 0.0,
+      "original_gravity": null,
+      "solids_pct": 0.0,
+      "sweetener": null,
+      "carbonated": false,
+      "serving_f": [
+        40,
+        50
+      ],
+      "serving_source": null,
+      "serving_is_assumption": true,
+      "sources": [
+        "assumption: serving range"
+      ]
+    },
+    {
+      "id": "sparkling-water",
+      "label": "Sparkling water",
+      "category": "water",
+      "abv_pct": 0.0,
+      "original_gravity": null,
+      "solids_pct": 0.0,
+      "sweetener": null,
+      "carbonated": true,
+      "serving_f": [
+        40,
+        50
+      ],
+      "serving_source": null,
+      "serving_is_assumption": true,
+      "sources": [
+        "assumption: serving range"
+      ]
+    },
+    {
+      "id": "wine-sparkling",
+      "label": "Sparkling wine",
+      "category": "wine",
+      "abv_pct": 12.0,
+      "original_gravity": null,
+      "solids_pct": 2.5,
+      "sweetener": "extract",
+      "carbonated": true,
+      "serving_f": [
+        40,
+        50
+      ],
+      "serving_source": "Wine Spectator",
+      "serving_is_assumption": false,
+      "sources": [
+        "Wine Spectator, How to serve wine at the right temperature",
+        "assumption: 2.5 % dry extract counted as sucrose-equivalent"
+      ]
+    },
+    {
+      "id": "wine-white",
+      "label": "Light white wine or rosé",
+      "category": "wine",
+      "abv_pct": 12.5,
+      "original_gravity": null,
+      "solids_pct": 2.5,
+      "sweetener": "extract",
+      "carbonated": false,
+      "serving_f": [
+        40,
+        50
+      ],
+      "serving_source": "Wine Spectator",
+      "serving_is_assumption": false,
+      "sources": [
+        "Wine Spectator, How to serve wine at the right temperature",
+        "assumption: 2.5 % dry extract counted as sucrose-equivalent"
+      ]
+    },
+    {
+      "id": "wine-white-full",
+      "label": "Full-bodied white wine",
+      "category": "wine",
+      "abv_pct": 13.5,
+      "original_gravity": null,
+      "solids_pct": 2.5,
+      "sweetener": "extract",
+      "carbonated": false,
+      "serving_f": [
+        50,
+        60
+      ],
+      "serving_source": "Wine Spectator",
+      "serving_is_assumption": false,
+      "sources": [
+        "Wine Spectator, How to serve wine at the right temperature",
+        "assumption: 2.5 % dry extract counted as sucrose-equivalent"
+      ]
+    },
+    {
+      "id": "wine-red-light",
+      "label": "Light red wine",
+      "category": "wine",
+      "abv_pct": 12.5,
+      "original_gravity": null,
+      "solids_pct": 2.5,
+      "sweetener": "extract",
+      "carbonated": false,
+      "serving_f": [
+        50,
+        60
+      ],
+      "serving_source": "Wine Spectator",
+      "serving_is_assumption": false,
+      "sources": [
+        "Wine Spectator, How to serve wine at the right temperature",
+        "assumption: 2.5 % dry extract counted as sucrose-equivalent"
+      ]
+    },
+    {
+      "id": "wine-red",
+      "label": "Full-bodied red wine",
+      "category": "wine",
+      "abv_pct": 14.0,
+      "original_gravity": null,
+      "solids_pct": 2.5,
+      "sweetener": "extract",
+      "carbonated": false,
+      "serving_f": [
+        60,
+        65
+      ],
+      "serving_source": "Wine Spectator",
+      "serving_is_assumption": false,
+      "sources": [
+        "Wine Spectator, How to serve wine at the right temperature",
+        "assumption: 2.5 % dry extract counted as sucrose-equivalent"
+      ]
+    }
+  ]
+}

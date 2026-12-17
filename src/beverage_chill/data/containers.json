@@ -1,0 +1,221 @@
+{
+  "containers": [
+    {
+      "id": "can-12oz",
+      "label": "12 oz (355 mL) can",
+      "volume_ml": 355,
+      "material": "aluminum",
+      "outer_diameter_mm": 66.0,
+      "height_mm": 122.2,
+      "empty_mass_g": 13.0,
+      "wall_thickness_mm": 0.1,
+      "emissivity": 0.75,
+      "metal_lid": true,
+      "sources": [
+        "Crown Holdings beverage can dimensions (crowncork.com)",
+        "Aluminum Association: average can mass 12.99 g"
+      ],
+      "assumptions": [
+        "wall thickness 0.1 mm",
+        "emissivity 0.75: assumption for a printed, lacquered body with a bare aluminum base"
+      ]
+    },
+    {
+      "id": "can-12oz-sleek",
+      "label": "12 oz (355 mL) sleek can",
+      "volume_ml": 355,
+      "material": "aluminum",
+      "outer_diameter_mm": 58.0,
+      "height_mm": 156.6,
+      "empty_mass_g": 13.5,
+      "wall_thickness_mm": 0.1,
+      "emissivity": 0.75,
+      "metal_lid": true,
+      "sources": [
+        "Crown Holdings beverage can dimensions (crowncork.com)"
+      ],
+      "assumptions": [
+        "wall thickness 0.1 mm",
+        "emissivity 0.75: assumption for a printed, lacquered body with a bare aluminum base",
+        "empty mass 13.5 g scaled from the 12.99 g average by surface area"
+      ]
+    },
+    {
+      "id": "can-16oz",
+      "label": "16 oz (473 mL) tallboy can",
+      "volume_ml": 473,
+      "material": "aluminum",
+      "outer_diameter_mm": 66.0,
+      "height_mm": 157.2,
+      "empty_mass_g": 15.5,
+      "wall_thickness_mm": 0.1,
+      "emissivity": 0.75,
+      "metal_lid": true,
+      "sources": [
+        "Crown Holdings beverage can dimensions (crowncork.com)"
+      ],
+      "assumptions": [
+        "wall thickness 0.1 mm",
+        "emissivity 0.75: assumption for a printed, lacquered body with a bare aluminum base",
+        "empty mass 15.5 g scaled from the 12.99 g average by surface area"
+      ]
+    },
+    {
+      "id": "can-330ml",
+      "label": "330 mL can",
+      "volume_ml": 330,
+      "material": "aluminum",
+      "outer_diameter_mm": 66.0,
+      "height_mm": 115.2,
+      "empty_mass_g": 12.5,
+      "wall_thickness_mm": 0.1,
+      "emissivity": 0.75,
+      "metal_lid": true,
+      "sources": [
+        "Crown Holdings beverage can dimensions (crowncork.com)"
+      ],
+      "assumptions": [
+        "wall thickness 0.1 mm",
+        "emissivity 0.75: assumption for a printed, lacquered body with a bare aluminum base",
+        "empty mass 12.5 g scaled from the 12.99 g average by surface area"
+      ]
+    },
+    {
+      "id": "can-500ml",
+      "label": "500 mL can",
+      "volume_ml": 500,
+      "material": "aluminum",
+      "outer_diameter_mm": 66.0,
+      "height_mm": 168.0,
+      "empty_mass_g": 16.5,
+      "wall_thickness_mm": 0.1,
+      "emissivity": 0.75,
+      "metal_lid": true,
+      "sources": [
+        "Crown Holdings beverage can dimensions (crowncork.com)"
+      ],
+      "assumptions": [
+        "wall thickness 0.1 mm",
+        "emissivity 0.75: assumption for a printed, lacquered body with a bare aluminum base",
+        "empty mass 16.5 g scaled from the 12.99 g average by surface area"
+      ]
+    },
+    {
+      "id": "bottle-12oz",
+      "label": "12 oz (355 mL) long-neck glass bottle",
+      "volume_ml": 355,
+      "material": "glass",
+      "outer_diameter_mm": 60.6,
+      "height_mm": 228.6,
+      "empty_mass_g": 193.0,
+      "wall_thickness_mm": 2.5,
+      "emissivity": 0.9,
+      "metal_lid": false,
+      "sources": [
+        "The Cary Company bottle specifications (thecarycompany.com)"
+      ],
+      "assumptions": [
+        "wall thickness 2.5 mm",
+        "emissivity 0.90: assumption, typical handbook value for glass"
+      ]
+    },
+    {
+      "id": "bottle-12oz-stubby",
+      "label": "12 oz (355 mL) stubby glass bottle",
+      "volume_ml": 355,
+      "material": "glass",
+      "outer_diameter_mm": 67.3,
+      "height_mm": 157.5,
+      "empty_mass_g": 177.0,
+      "wall_thickness_mm": 2.5,
+      "emissivity": 0.9,
+      "metal_lid": false,
+      "sources": [
+        "The Cary Company bottle specifications (thecarycompany.com)"
+      ],
+      "assumptions": [
+        "wall thickness 2.5 mm",
+        "emissivity 0.90: assumption, typical handbook value for glass"
+      ]
+    },
+    {
+      "id": "bottle-22oz",
+      "label": "22 oz (650 mL) bomber glass bottle",
+      "volume_ml": 650,
+      "material": "glass",
+      "outer_diameter_mm": 73.9,
+      "height_mm": 280.4,
+      "empty_mass_g": 358.0,
+      "wall_thickness_mm": 2.5,
+      "emissivity": 0.9,
+      "metal_lid": false,
+      "sources": [
+        "The Cary Company bottle specifications (thecarycompany.com)"
+      ],
+      "assumptions": [
+        "wall thickness 2.5 mm",
+        "emissivity 0.90: assumption, typical handbook value for glass"
+      ]
+    },
+    {
+      "id": "bottle-wine",
+      "label": "750 mL wine bottle",
+      "volume_ml": 750,
+      "material": "glass",
+      "outer_diameter_mm": 75.0,
+      "height_mm": 300.0,
+      "empty_mass_g": 550.0,
+      "wall_thickness_mm": 3.5,
+      "emissivity": 0.9,
+      "metal_lid": false,
+      "sources": [
+        "dimensions.com (750 mL wine bottle)",
+        "Decanter: still-wine bottles typically 400-550 g"
+      ],
+      "assumptions": [
+        "wall thickness 3.5 mm",
+        "emissivity 0.90: assumption, typical handbook value for glass"
+      ]
+    },
+    {
+      "id": "pet-500ml",
+      "label": "500 mL plastic (PET) bottle",
+      "volume_ml": 500,
+      "material": "pet",
+      "outer_diameter_mm": 65.0,
+      "height_mm": 205.0,
+      "empty_mass_g": 24.0,
+      "wall_thickness_mm": 0.3,
+      "emissivity": 0.9,
+      "metal_lid": false,
+      "sources": [
+        "Alpla catalogue: 500 mL PET bottles 21-28 g"
+      ],
+      "assumptions": [
+        "diameter 65 mm and height 205 mm (typical, unsourced)",
+        "wall thickness 0.3 mm",
+        "emissivity 0.90: assumption, typical handbook value for plastics"
+      ]
+    },
+    {
+      "id": "pet-2l",
+      "label": "2 L plastic (PET) bottle",
+      "volume_ml": 2000,
+      "material": "pet",
+      "outer_diameter_mm": 110.0,
+      "height_mm": 315.0,
+      "empty_mass_g": 37.5,
+      "wall_thickness_mm": 0.3,
+      "emissivity": 0.9,
+      "metal_lid": false,
+      "sources": [
+        "dimensions.com (2 L PET bottle)",
+        "Esterform: 2 L preform 37.5 g"
+      ],
+      "assumptions": [
+        "wall thickness 0.3 mm",
+        "emissivity 0.90: assumption, typical handbook value for plastics"
+      ]
+    }
+  ]
+}
