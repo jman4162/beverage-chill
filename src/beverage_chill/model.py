@@ -10,12 +10,13 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from beverage_chill.beverages import Beverage
-from beverage_chill.containers import Container
+from beverage_chill.containers import Container, get_material
 from beverage_chill.correlations import (
     combine_h,
+    h_mass,
     h_radiation,
     nu_crossflow,
     nu_horizontal_cylinder,
@@ -24,7 +25,19 @@ from beverage_chill.correlations import (
 )
 from beverage_chill.environments import AirEnvironment, Environment, medium_temp_c
 from beverage_chill.integrate import Event, solve
-from beverage_chill.properties import FluidProps, air_props, brine_props, water_props
+from beverage_chill.properties import (
+    CP_ICE,
+    CP_WATER,
+    LATENT_FUSION,
+    FluidProps,
+    air_props,
+    brine_props,
+    latent_vaporization,
+    lewis_number,
+    vapor_density_ice,
+    vapor_density_water,
+    water_props,
+)
 
 DEFAULT_T_END_S = 6 * 3600.0
 
@@ -140,14 +153,19 @@ def outside_h(setup: Setup, surface_c: float, emissivity: float) -> float:
     return env.placement_factor * h
 
 
-def solve_wall(setup: Setup, beverage_c: float, outer_fixed_c: float | None = None) -> WallSolution:
+def solve_wall(
+    setup: Setup,
+    beverage_c: float,
+    outer_fixed_c: float | None = None,
+    area_m2: float | None = None,
+) -> WallSolution:
     """Steady flux through the inside film, the wall and (without a towel) the outside film.
 
     With ``outer_fixed_c`` the outer wall sits at that temperature (a towel in perfect contact)
-    and there is no outside film.
+    and there is no outside film. ``area_m2`` defaults to the container's heat-transfer area.
     """
     c = setup.container
-    area = c.heat_transfer_area_m2()
+    area = c.heat_transfer_area_m2() if area_m2 is None else area_m2
     r_wall = c.wall_resistance_area() / area
     medium = medium_temp_c(setup.environment) if outer_fixed_c is None else outer_fixed_c
     if beverage_c == medium:
@@ -183,7 +201,15 @@ def simulate(
 ) -> SimulationResult:
     """Integrate the beverage temperature until the target, bulk freezing, or ``t_end_s``."""
     if setup.towel is not None:
-        raise NotImplementedError("the wet-towel node is not implemented yet")
+        if not isinstance(setup.environment, AirEnvironment):
+            raise ValueError(
+                "a wet towel only applies in air (freezer, fridge or room); remove it for a bath"
+            )
+        if setup.towel.paper_g > 0 or setup.towel.resolved_water_g(setup.container) > 0:
+            return _simulate_towel(
+                setup, setup.environment, setup.towel, target_c, freezing_point_c, t_end_s
+            )
+        setup = replace(setup, towel=None)
     capacitance = capacitance_j_k(setup)
 
     def rhs(t: float, y: Sequence[float]) -> list[float]:
@@ -202,6 +228,131 @@ def simulate(
     walls = tuple(solve_wall(setup, b).inner_wall_c for b in beverage)
     curve = Curve(t_s=sol.t, beverage_c=beverage, inner_wall_c=walls)
     return SimulationResult(curve, sol.events, sol.terminated_by, beverage[-1])
+
+
+def towel_state(
+    enthalpy_j: float, water_kg: float, paper_kg: float, paper_cp: float
+) -> tuple[float, float]:
+    """Towel temperature (°C) and liquid fraction from its enthalpy.
+
+    Enthalpy is relative to liquid water and paper at 0 °C, so the towel sits at 0 °C while its
+    water freezes (enthalpy between −m_w·L_f and 0).
+    """
+    latent = water_kg * LATENT_FUSION
+    if enthalpy_j >= 0.0:
+        c_liquid = paper_kg * paper_cp + water_kg * CP_WATER
+        return (enthalpy_j / c_liquid if c_liquid > 0 else 0.0), 1.0
+    if enthalpy_j >= -latent:
+        return 0.0, 1.0 + enthalpy_j / latent
+    c_solid = paper_kg * paper_cp + water_kg * CP_ICE
+    return (enthalpy_j + latent) / c_solid, 0.0
+
+
+@dataclass(frozen=True)
+class _TowelFluxes:
+    wall: WallSolution
+    q_lid: float
+    towel_c: float
+    liquid_fraction: float
+    evaporation_kg_s: float
+    d_enthalpy: float
+
+
+def _simulate_towel(
+    setup: Setup,
+    env: AirEnvironment,
+    towel: Towel,
+    target_c: float | None,
+    freezing_point_c: float | None,
+    t_end_s: float,
+) -> SimulationResult:
+    """Beverage, wall and wet-towel enthalpy node. State: [T_b °C, H_towel J, water g]."""
+    container = setup.container
+    capacitance = capacitance_j_k(setup)
+    paper_kg = towel.paper_g / 1000.0
+    paper_cp = get_material("paper").cp
+    water0_g = towel.resolved_water_g(container)
+    wrapped = wrapped_area_m2(container)
+    lid = container.end_area_m2() if container.metal_lid else 0.0
+    t_air = env.air_temp_c
+    saturated = vapor_density_ice(t_air) if t_air < 0.0 else vapor_density_water(t_air)
+    air_vapor = env.relative_humidity * saturated
+    f = env.placement_factor
+
+    def fluxes(y: Sequence[float]) -> _TowelFluxes:
+        beverage_c, enthalpy, water_g = y
+        water_kg = max(water_g, 0.0) / 1000.0
+        towel_c, phi = towel_state(enthalpy, water_kg, paper_kg, paper_cp)
+        wall = solve_wall(setup, beverage_c, outer_fixed_c=towel_c, area_m2=wrapped)
+        q_lid = solve_wall(setup, beverage_c, area_m2=lid).q_w if lid > 0 else 0.0
+        h_conv = outside_convection_h(setup, towel_c)
+        h_out = f * (h_conv + h_radiation(towel_c, t_air, towel.emissivity))
+        q_out = h_out * wrapped * (towel_c - t_air)
+        evaporation = 0.0
+        if water_kg > 0.0:
+            film = 0.5 * (towel_c + t_air)
+            h_m = h_mass(
+                f * h_conv if setup.h_m_uses_placement else h_conv,
+                air_props(film),
+                lewis_number(film),
+            )
+            surface = vapor_density_water(towel_c) if phi > 0.0 else vapor_density_ice(towel_c)
+            evaporation = h_m * wrapped * max(0.0, surface - air_vapor)
+        latent = latent_vaporization(towel_c) + (1.0 - phi) * LATENT_FUSION
+        if phi >= 1.0:
+            h_removed = CP_WATER * towel_c
+        elif phi <= 0.0:
+            h_removed = CP_ICE * towel_c - LATENT_FUSION
+        else:
+            h_removed = -(1.0 - phi) * LATENT_FUSION
+        d_enthalpy = wall.q_w - q_out - evaporation * (latent + h_removed)
+        return _TowelFluxes(wall, q_lid, towel_c, phi, evaporation, d_enthalpy)
+
+    def rhs(t: float, y: Sequence[float]) -> list[float]:
+        fl = fluxes(y)
+        return [
+            -(fl.wall.q_w + fl.q_lid) / capacitance,
+            fl.d_enthalpy,
+            -1000.0 * fl.evaporation_kg_s,
+        ]
+
+    events: list[Event] = []
+    if target_c is not None:
+        events.append(Event("target", lambda t, y: y[0] - target_c, terminal=True))
+    if freezing_point_c is not None:
+        fp = freezing_point_c
+        events.append(Event("wall_freeze", lambda t, y: fluxes(y).wall.inner_wall_c - fp))
+        events.append(Event("bulk_freeze", lambda t, y: y[0] - fp, terminal=True))
+    if water0_g > 0.0:
+        events.append(
+            Event("towel_frozen", lambda t, y: y[1] + max(y[2], 0.0) / 1000.0 * LATENT_FUSION)
+        )
+        events.append(Event("towel_dry", lambda t, y: y[2]))
+
+    water0_kg = water0_g / 1000.0
+    enthalpy0 = (paper_kg * paper_cp + water0_kg * CP_WATER) * setup.start_c
+    sol = solve(
+        rhs,
+        [setup.start_c, enthalpy0, water0_g],
+        t_end_s,
+        events=events,
+        atol=[1e-5, 1e-2, 1e-7],
+        max_step=20.0,
+    )
+    states = [fluxes(y) for y in sol.y]
+    curve = Curve(
+        t_s=sol.t,
+        beverage_c=tuple(y[0] for y in sol.y),
+        inner_wall_c=tuple(s.wall.inner_wall_c for s in states),
+        towel_c=tuple(s.towel_c for s in states),
+    )
+    final_water = max(sol.y[-1][2], 0.0)
+    extra = {
+        "towel_water_g": water0_g,
+        "evaporated_g": water0_g - final_water,
+        "towel_final_c": states[-1].towel_c,
+    }
+    return SimulationResult(curve, sol.events, sol.terminated_by, sol.y[-1][0], extra)
 
 
 def time_to_target_s(
