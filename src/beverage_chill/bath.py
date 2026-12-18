@@ -16,6 +16,8 @@ valid from 0 to the eutectic at θ = 21.2 °C.
 
 from __future__ import annotations
 
+import math
+from dataclasses import dataclass
 from typing import Protocol
 
 from beverage_chill.properties import CP_ICE, CP_WATER, LATENT_FUSION
@@ -78,8 +80,32 @@ def bath_enthalpy_j(bath: BathAmounts, ice_kg: float) -> float:
     """Enthalpy (J) of the bath in equilibrium with ``ice_kg`` of ice left."""
     water_total, salt = _totals(bath)
     liquid = water_total - ice_kg
-    temp = liquidus_c(salt / (salt + liquid)) if liquid > 0.0 else EUTECTIC_C
+    # All ice: with salt it melts into brine at the eutectic; without salt it sits at 0 °C.
+    all_ice_c = EUTECTIC_C if salt > 0.0 else 0.0
+    temp = liquidus_c(salt / (salt + liquid)) if liquid > 0.0 else all_ice_c
     return _enthalpy(water_total, liquid, temp)
+
+
+@dataclass(frozen=True)
+class Amounts:
+    water_kg: float
+    ice_kg: float
+    salt_kg: float
+
+
+def check_amounts(water_kg: float, ice_kg: float, salt_kg: float) -> None:
+    """Raise ValueError unless the amounts describe a bath with some ice."""
+    for name, value in (("water", water_kg), ("ice", ice_kg), ("salt", salt_kg)):
+        if not math.isfinite(value) or value < 0:
+            raise ValueError(f"{name} mass must be a finite, non-negative number of kg")
+    if ice_kg <= 0:
+        raise ValueError("a finite ice bath needs some ice")
+
+
+def start_temp_c(water_kg: float, ice_kg: float, salt_kg: float) -> float:
+    """Equilibrium temperature (°C) of a freshly mixed bath with these amounts."""
+    amounts = Amounts(water_kg, ice_kg, salt_kg)
+    return bath_state(amounts, bath_enthalpy_j(amounts, ice_kg))[0]
 
 
 def ice_free_enthalpy_j(bath: BathAmounts) -> float:

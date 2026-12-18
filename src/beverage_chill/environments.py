@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 
 from beverage_chill._data import load_json
-from beverage_chill.bath import EUTECTIC_C, bath_enthalpy_j, bath_state, salinity_wt_pct
+from beverage_chill.bath import EUTECTIC_C, check_amounts, salinity_wt_pct, start_temp_c
 from beverage_chill.units import format_temperature
 
 AIRFLOW_PRESETS = ("restricted", "typical", "fan")
@@ -63,6 +63,21 @@ class LiquidBath:
     ice_kg: float | None = None
     salt_kg: float | None = None
     size: str = ""
+
+    def __post_init__(self) -> None:
+        if self.ice_kg is None and self.water_kg is None and self.salt_kg is None:
+            return
+        if self.ice_kg is None or self.water_kg is None:
+            raise ValueError("a bath with amounts needs water_kg and ice_kg; use finite_bath()")
+        salt = 0.0 if self.salt_kg is None else self.salt_kg
+        check_amounts(self.water_kg, self.ice_kg, salt)
+        start = start_temp_c(self.water_kg, self.ice_kg, salt)
+        liquid = "brine" if salt > 0 else "water"
+        if abs(self.temp_c - start) > 1e-9 or self.liquid != liquid:
+            raise ValueError(
+                f"these amounts make a {liquid} bath at {start:.2f} °C, not {self.liquid} at "
+                f"{self.temp_c:.2f} °C; use finite_bath()"
+            )
 
 
 Environment = AirEnvironment | LiquidBath
@@ -126,14 +141,16 @@ def finite_bath(
     kind: str, water_kg: float, ice_kg: float, salt_kg: float = 0.0, size: str = ""
 ) -> LiquidBath:
     """A bath with stated amounts of liquid water, ice and salt, mixed and in equilibrium."""
-    for name, value in (("water", water_kg), ("ice", ice_kg), ("salt", salt_kg)):
-        if not math.isfinite(value) or value < 0:
-            raise ValueError(f"{name} mass must be a finite, non-negative number of kg")
-    if ice_kg <= 0:
-        raise ValueError("a finite ice bath needs some ice")
-    amounts = LiquidBath(kind, 0.0, "water", water_kg=water_kg, ice_kg=ice_kg, salt_kg=salt_kg)
-    temp, _ = bath_state(amounts, bath_enthalpy_j(amounts, ice_kg))
-    return replace(amounts, temp_c=temp, liquid="brine" if salt_kg > 0 else "water", size=size)
+    check_amounts(water_kg, ice_kg, salt_kg)
+    return LiquidBath(
+        kind,
+        start_temp_c(water_kg, ice_kg, salt_kg),
+        "brine" if salt_kg > 0 else "water",
+        water_kg=water_kg,
+        ice_kg=ice_kg,
+        salt_kg=salt_kg,
+        size=size,
+    )
 
 
 def ice_bath(size: str | None = None) -> LiquidBath:

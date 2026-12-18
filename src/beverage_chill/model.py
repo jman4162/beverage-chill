@@ -276,8 +276,11 @@ def _simulate_bath(
     h_melted = ice_free_enthalpy_j(env)
 
     def at(y: Sequence[float]) -> Setup:
+        # The bath at this instant, held at its current temperature (no amounts, so no
+        # equilibrium check against the starting state).
         bath_c, _ = bath_state(env, y[1])
-        return replace(setup, environment=replace(env, temp_c=bath_c))
+        now = replace(env, temp_c=bath_c, water_kg=None, ice_kg=None, salt_kg=None)
+        return replace(setup, environment=now)
 
     def rhs(t: float, y: Sequence[float]) -> list[float]:
         q = solve_wall(at(y), y[0]).q_w

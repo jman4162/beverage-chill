@@ -1,5 +1,7 @@
 """Finite ice baths: the NaCl-water liquidus, the bath enthalpy state and the coupled run."""
 
+from dataclasses import replace
+
 import pytest
 
 from beverage_chill import get_beverage, get_container
@@ -10,7 +12,13 @@ from beverage_chill.bath import (
     liquidus_c,
     salinity_wt_pct,
 )
-from beverage_chill.environments import bath_sizes, finite_bath, ice_bath, salt_ice_bath
+from beverage_chill.environments import (
+    LiquidBath,
+    bath_sizes,
+    finite_bath,
+    ice_bath,
+    salt_ice_bath,
+)
 from beverage_chill.model import Setup, capacitance_j_k, simulate, time_to_target_s
 
 
@@ -99,3 +107,28 @@ def test_energy_is_conserved_between_drink_and_bath() -> None:
     lost = capacitance_j_k(setup) * (setup.start_c - run.final_c)
     gained = run.extra["bath_enthalpy_end_j"] - run.extra["bath_enthalpy_start_j"]
     assert gained == pytest.approx(lost, rel=1e-6)
+
+
+def test_ice_with_no_liquid_water_starts_at_zero() -> None:
+    from beverage_chill.properties import LATENT_FUSION
+
+    env = finite_bath("ice-water", water_kg=0.0, ice_kg=1.0)
+    assert env.temp_c == 0.0
+    assert bath_enthalpy_j(env, 1.0) == pytest.approx(-LATENT_FUSION)
+    assert bath_state(env, bath_enthalpy_j(env, 1.0)) == pytest.approx((0.0, 1.0))
+
+
+@pytest.mark.parametrize(
+    "build",
+    [
+        lambda: LiquidBath("ice-water", 0.0, "water", water_kg=2.0, ice_kg=2.0, salt_kg=0.3),
+        lambda: replace(ice_bath(size="bucket"), salt_kg=0.3),
+        lambda: LiquidBath("salt-ice", -10.0, "brine", water_kg=1.0, ice_kg=1.0),
+        lambda: LiquidBath("ice-water", 0.0, "water", water_kg=1.0),
+        lambda: LiquidBath("ice-water", 0.0, "water", water_kg=-1.0, ice_kg=1.0),
+    ],
+    ids=["salt-added", "replaced-salt", "salt-ice-without-salt", "water-without-ice", "negative"],
+)
+def test_bath_amounts_must_agree_with_its_temperature(build) -> None:  # type: ignore[no-untyped-def]
+    with pytest.raises(ValueError):
+        build()
