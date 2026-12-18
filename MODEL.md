@@ -56,6 +56,41 @@ h_w is the enthalpy of the water removed, so evaporation from ice costs the late
 sublimation. ρ_v,sat at the towel is over water while any liquid remains, over ice after. The
 freezer air is saturated over ice (RH = 1) unless set otherwise.
 
+**Finite ice bath (optional).** Without stated amounts a bath holds its temperature for ever.
+With `water_kg`, `ice_kg` and `salt_kg` (mixed and in equilibrium at the start) the bath is one
+well-mixed enthalpy node that gains exactly the heat the drink loses: dH/dt = q. H is measured from
+liquid water at 0 °C:
+
+H = m_liquid·cp_water·T + m_ice·(cp_ice·T − L_f)
+
+- Ice present, salt all dissolved: T sits on the brine's liquidus. Melting ice dilutes the brine,
+  so the bath warms as it works. The liquidus is Bodnar (1993): salinity (wt% NaCl) =
+  1.78·θ − 0.0442·θ² + 0.000557·θ³, θ the freezing-point depression in °C, up to the eutectic at
+  −21.2 °C and 23.2 wt%.
+- Ice present and more salt than the liquid can hold at the eutectic: T stays at −21.2 °C while
+  melting ice dissolves more salt.
+- No ice left: the liquid warms with cp_water per kg of water.
+
+Salt carries no heat capacity and no heat of solution (about 6 % of the latent heat at the eutectic
+composition), the bath gains no heat from the room, and its outside film uses the brine properties
+below whatever the salt fraction. `ice_bath(size=...)` and `salt_ice_bath(temp_c, size=...)` take a
+size preset from `data/bath_sizes.json` (assumptions: "bucket" 2 kg of ice and 2 L of water, "bowl"
+0.5 kg and 0.5 L); the salt is whatever puts the water on the liquidus at `temp_c`. A non-terminal
+event records when the last ice melts. [`bath.py`, `model._simulate_bath`]
+
+Two published baths state amounts, so the validation runs them as finite baths. These inputs were
+fixed before the comparison:
+
+- Schulze Grachtrup et al., water-ice-salt: "about 0,5 l ice cubes and 0,25 kg household salt"
+  with the gaps filled with water. Assumed 0.6 packing (0.28 kg of ice) and 0.2 kg of water. The
+  salt is more than the water can dissolve, so the bath starts and stays at the eutectic, −21.2 °C,
+  against the paper's ≈ −20 °C.
+- SINTEF salt-ice: "5 liters of water and 1.25 kg of salt" (assumed to describe the salt-ice
+  bath), plus an assumed 1 kg of ice. The amounts put the bath at −16.7 °C; a photo caption says
+  −16 °C.
+
+Every other bath states no amounts and stays at a fixed temperature.
+
 ## Heat-transfer coefficients
 
 All in [`correlations.py`]. Properties are evaluated at the film temperature.
@@ -194,6 +229,8 @@ glass. [`serving.py`, `data/beverages.json`]
 - Churchill, S. W. & Chu, H. H. S. (1975). Correlating equations for laminar and turbulent free
   convection from a vertical plate; ... from a horizontal cylinder. *Int. J. Heat Mass Transfer*
   18, 1323-1329 and 1049-1053.
+- Bodnar, R. J. (1993). Revised equation and table for determining the freezing point
+  depression of H2O-NaCl solutions. *Geochim. Cosmochim. Acta* 57, 683-684.
 - Carey, V. P., Gebhart, B. & Mollendorf, J. C. (1980). Buoyancy force reversals in vertical
   natural convection flows in cold water. *J. Fluid Mech.* 97, 279-297.
 - Churchill, S. W. & Bernstein, M. (1977). A correlating equation for forced convection from gases

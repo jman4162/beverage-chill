@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from beverage_chill._data import load_json
+from beverage_chill.bath import EUTECTIC_C, bath_enthalpy_j, bath_state, salinity_wt_pct
 from beverage_chill.units import format_temperature
 
 AIRFLOW_PRESETS = ("restricted", "typical", "fan")
@@ -46,7 +47,11 @@ class AirEnvironment:
 @dataclass(frozen=True)
 class LiquidBath:
     """Water or brine bath at ``temp_c``. ``placement_factor`` scales the outside coefficient
-    (1.0 by default; used for the reported range)."""
+    (1.0 by default; used for the reported range).
+
+    Without amounts (``ice_kg`` None) the bath holds ``temp_c`` forever. With amounts it starts at
+    ``temp_c`` and warms as the drink melts its ice (see :mod:`beverage_chill.bath`).
+    """
 
     kind: str
     temp_c: float
@@ -54,6 +59,10 @@ class LiquidBath:
     stirred_m_s: float = 0.0
     placement_factor: float = 1.0
     range_factor: float = 0.2
+    water_kg: float | None = None
+    ice_kg: float | None = None
+    salt_kg: float | None = None
+    size: str = ""
 
 
 Environment = AirEnvironment | LiquidBath
@@ -101,14 +110,52 @@ def ambient(air_temp_c: float) -> AirEnvironment:
     return AirEnvironment("ambient", air_temp_c, 0.0, 1.0, "still", 0.25)
 
 
-def ice_bath() -> LiquidBath:
-    """Ice and water at 0 °C, unstirred."""
-    return LiquidBath("ice-water", 0.0, "water")
+def bath_sizes() -> dict[str, dict[str, float | str]]:
+    """Ice-bath size presets from ``data/bath_sizes.json`` (assumptions)."""
+    return {s["name"]: s for s in load_json("bath_sizes.json")["sizes"]}
 
 
-def salt_ice_bath(temp_c: float = -10.0) -> LiquidBath:
-    """Ice, water and salt. The temperature depends on how much salt; −10 °C is an assumption."""
-    return LiquidBath("salt-ice", temp_c, "brine")
+def _size(size: str) -> tuple[float, float]:
+    sizes = bath_sizes()
+    if size not in sizes:
+        raise ValueError(f"bath size {size!r} must be one of {', '.join(sorted(sizes))}")
+    return float(sizes[size]["water_kg"]), float(sizes[size]["ice_kg"])
+
+
+def finite_bath(
+    kind: str, water_kg: float, ice_kg: float, salt_kg: float = 0.0, size: str = ""
+) -> LiquidBath:
+    """A bath with stated amounts of liquid water, ice and salt, mixed and in equilibrium."""
+    for name, value in (("water", water_kg), ("ice", ice_kg), ("salt", salt_kg)):
+        if not math.isfinite(value) or value < 0:
+            raise ValueError(f"{name} mass must be a finite, non-negative number of kg")
+    if ice_kg <= 0:
+        raise ValueError("a finite ice bath needs some ice")
+    amounts = LiquidBath(kind, 0.0, "water", water_kg=water_kg, ice_kg=ice_kg, salt_kg=salt_kg)
+    temp, _ = bath_state(amounts, bath_enthalpy_j(amounts, ice_kg))
+    return replace(amounts, temp_c=temp, liquid="brine" if salt_kg > 0 else "water", size=size)
+
+
+def ice_bath(size: str | None = None) -> LiquidBath:
+    """Ice and water at 0 °C, unstirred. ``size`` ("bucket", "bowl") lets the ice run out."""
+    if size is None:
+        return LiquidBath("ice-water", 0.0, "water")
+    water, ice = _size(size)
+    return finite_bath("ice-water", water, ice, 0.0, size)
+
+
+def salt_ice_bath(temp_c: float = -10.0, size: str | None = None) -> LiquidBath:
+    """Ice, water and salt. The temperature depends on how much salt; −10 °C is an assumption.
+
+    With ``size`` the bath holds enough salt to start at ``temp_c`` and warms as melting ice
+    dilutes the brine."""
+    if size is None:
+        return LiquidBath("salt-ice", temp_c, "brine")
+    if not EUTECTIC_C < temp_c < 0.0:
+        raise ValueError(f"a salt-ice bath runs between {EUTECTIC_C} °C and 0 °C")
+    water, ice = _size(size)
+    w = salinity_wt_pct(-temp_c) / 100.0
+    return finite_bath("salt-ice", water, ice, water * w / (1.0 - w), size)
 
 
 def medium_temp_c(env: Environment) -> float:
@@ -119,7 +166,8 @@ def describe(env: Environment, units: str = "F") -> str:
     temp = format_temperature(medium_temp_c(env), units)
     if isinstance(env, LiquidBath):
         names = {"ice-water": "ice water", "salt-ice": "salt-ice bath"}
-        return f"{names.get(env.kind, 'water bath')} {temp}"
+        size = f" ({env.size})" if env.size else ""
+        return f"{names.get(env.kind, 'water bath')} {temp}{size}"
     if env.kind == "freezer":
         return f"freezer {temp}, airflow {env.airflow}"
     return f"{env.kind} {temp}"

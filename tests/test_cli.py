@@ -188,3 +188,13 @@ def test_ranges_rounded_for_display(span: tuple[float, float], text: str) -> Non
     from beverage_chill.cli import _fmt_range
 
     assert _fmt_range(span) == text
+
+
+def test_bath_size_slows_a_salt_bowl(capsys: pytest.CaptureFixture[str]) -> None:
+    code, out, _ = run(
+        capsys, "can-12oz", "--salt-ice", "14F", "--to", "40F", "--bath-size", "bowl"
+    )
+    assert code == 0
+    assert "salt-ice bath 14°F (bowl)" in out
+    code, _, err = run(capsys, "can-12oz", "--freezer", "0F", "--bath-size", "bowl")
+    assert code == 2 and "--bath-size" in err

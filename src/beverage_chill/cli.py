@@ -146,6 +146,11 @@ def _parser() -> argparse.ArgumentParser:
         help="freezer airflow: unknown, restricted, typical, fan, or a speed in m/s",
     )
     t.add_argument("--towel", action="store_true", help="wrap in a wet paper towel (experimental)")
+    t.add_argument(
+        "--bath-size",
+        choices=("bucket", "bowl"),
+        help="ice in the bath, so it can warm: bucket (2 kg ice, 2 L water) or bowl (0.5 kg, 0.5 L)",
+    )
     t.add_argument("--lying", action="store_true", help="container lying on its side")
     t.add_argument("--profile", metavar="NAME", help="use a saved freezer calibration")
     t.add_argument("--profiles-file", metavar="PATH", help=f"default {DEFAULT_PROFILES_PATH}")
@@ -209,10 +214,13 @@ def _environment(args: argparse.Namespace) -> Environment:
         return env
     if args.fridge is not None:
         return fridge(_temp(args, args.fridge))
+    size = getattr(args, "bath_size", None)
+    if size is not None and not (args.ice or args.salt_ice is not None):
+        raise ValueError("--bath-size applies only to --ice or --salt-ice")
     if args.ice:
-        return ice_bath()
+        return ice_bath(size)
     if args.salt_ice is not None:
-        return salt_ice_bath(_temp(args, args.salt_ice))
+        return salt_ice_bath(_temp(args, args.salt_ice), size)
     if args.ambient is not None:
         return ambient(_temp(args, args.ambient))
     temp = _temp(args, args.freezer) if args.freezer is not None else _temp(args, "0F")

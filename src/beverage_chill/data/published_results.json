@@ -272,7 +272,18 @@
       "container": "can-330ml",
       "environment": {
         "kind": "salt-ice",
-        "temp_c": -16.0
+        "temp_c": -16.0,
+        "water_kg": 5.0,
+        "ice_kg": 1.0,
+        "salt_kg": 1.25,
+        "sources": [
+          "SINTEF blog methodology: 'In the last test, 5 liters of water and 1.25 kg of salt were used.'"
+        ],
+        "assumptions": [
+          "the 'last test' is the salt-ice bath",
+          "1 kg of ice (not stated)",
+          "the stated amounts put the bath at -16.7 °C; a photo caption says -16 °C"
+        ]
       },
       "towel": false,
       "start_c": 21.4,
@@ -556,7 +567,18 @@
       },
       "environment": {
         "kind": "salt-ice",
-        "temp_c": -20.0
+        "temp_c": -20.0,
+        "water_kg": 0.2,
+        "ice_kg": 0.28,
+        "salt_kg": 0.25,
+        "sources": [
+          "arXiv:1702.07014 Sec. III.2: 'about 0,5 l ice cubes and 0,25 kg household salt', 'the empty spaces filled up with water'"
+        ],
+        "assumptions": [
+          "0.5 L of cubes at 0.6 packing and 917 kg/m³ is 0.28 kg of ice",
+          "the water filling the gaps is the other 0.4 of 0.5 L, 0.2 kg",
+          "stated salt exceeds what the water can dissolve, so the bath starts at the eutectic (-21.2 °C) rather than the stated -20 °C"
+        ]
       },
       "towel": false,
       "start_c": 20.0,

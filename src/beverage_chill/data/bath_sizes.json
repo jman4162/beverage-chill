@@ -1,0 +1,17 @@
+{
+  "note": "Ice and liquid water in a home ice bath after mixing. Used by ice_bath(size=...) and salt_ice_bath(size=...); salt is set from the bath temperature. No source gives typical amounts.",
+  "sizes": [
+    {
+      "name": "bucket",
+      "ice_kg": 2.0,
+      "water_kg": 2.0,
+      "assumption": "a bucket or large bowl with about 2 kg of ice (one bag) and 2 L of water"
+    },
+    {
+      "name": "bowl",
+      "ice_kg": 0.5,
+      "water_kg": 0.5,
+      "assumption": "a small bowl with about 0.5 kg of ice (two trays of cubes) and 0.5 L of water"
+    }
+  ]
+}

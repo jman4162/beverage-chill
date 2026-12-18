@@ -11,6 +11,7 @@ from beverage_chill.containers import Container, container_from_dict, get_contai
 from beverage_chill.environments import (
     Environment,
     LiquidBath,
+    finite_bath,
     freezer,
     fridge,
     ice_bath,
@@ -39,6 +40,9 @@ def build_environment(spec: dict[str, Any]) -> Environment:
         return freezer(spec["air_temp_c"], spec.get("airflow", "unknown"))
     if kind == "fridge":
         return fridge(spec["air_temp_c"])
+    if "ice_kg" in spec:
+        # Stated amounts: the bath starts at their equilibrium temperature and warms as it works.
+        return finite_bath(kind, spec["water_kg"], spec["ice_kg"], spec.get("salt_kg", 0.0))
     if kind == "ice-water":
         return ice_bath()
     if kind == "salt-ice":

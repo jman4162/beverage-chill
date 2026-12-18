@@ -12,6 +12,7 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 
+from beverage_chill.bath import bath_enthalpy_j, bath_state, ice_free_enthalpy_j
 from beverage_chill.beverages import Beverage
 from beverage_chill.containers import Container, get_material
 from beverage_chill.correlations import (
@@ -23,7 +24,7 @@ from beverage_chill.correlations import (
     nu_vertical,
     rayleigh,
 )
-from beverage_chill.environments import AirEnvironment, Environment, medium_temp_c
+from beverage_chill.environments import AirEnvironment, Environment, LiquidBath, medium_temp_c
 from beverage_chill.integrate import Event, solve
 from beverage_chill.properties import (
     CP_ICE,
@@ -81,6 +82,7 @@ class Curve:
     beverage_c: tuple[float, ...]
     inner_wall_c: tuple[float, ...]
     towel_c: tuple[float, ...] | None = None
+    medium_c: tuple[float, ...] | None = None
 
 
 @dataclass(frozen=True)
@@ -237,6 +239,9 @@ def simulate(
                 setup, setup.environment, setup.towel, target_c, freezing_point_c, t_end_s
             )
         setup = replace(setup, towel=None)
+    env = setup.environment
+    if isinstance(env, LiquidBath) and env.ice_kg is not None:
+        return _simulate_bath(setup, env, target_c, freezing_point_c, t_end_s)
     capacitance = capacitance_j_k(setup)
 
     def rhs(t: float, y: Sequence[float]) -> list[float]:
@@ -255,6 +260,52 @@ def simulate(
     walls = tuple(solve_wall(setup, b).inner_wall_c for b in beverage)
     curve = Curve(t_s=sol.t, beverage_c=beverage, inner_wall_c=walls)
     return SimulationResult(curve, sol.events, sol.terminated_by, beverage[-1])
+
+
+def _simulate_bath(
+    setup: Setup,
+    env: LiquidBath,
+    target_c: float | None,
+    freezing_point_c: float | None,
+    t_end_s: float,
+) -> SimulationResult:
+    """Drink and finite bath. State: [T_b °C, H_bath J]; the bath gains what the drink loses."""
+    capacitance = capacitance_j_k(setup)
+    assert env.ice_kg is not None
+    h_start = bath_enthalpy_j(env, env.ice_kg)
+    h_melted = ice_free_enthalpy_j(env)
+
+    def at(y: Sequence[float]) -> Setup:
+        bath_c, _ = bath_state(env, y[1])
+        return replace(setup, environment=replace(env, temp_c=bath_c))
+
+    def rhs(t: float, y: Sequence[float]) -> list[float]:
+        q = solve_wall(at(y), y[0]).q_w
+        return [-q / capacitance, q]
+
+    events: list[Event] = []
+    if target_c is not None:
+        events.append(Event("target", lambda t, y: y[0] - target_c, terminal=True))
+    if freezing_point_c is not None:
+        fp = freezing_point_c
+        events.append(Event("wall_freeze", lambda t, y: solve_wall(at(y), y[0]).inner_wall_c - fp))
+        events.append(Event("bulk_freeze", lambda t, y: y[0] - fp, terminal=True))
+    events.append(Event("ice_melted", lambda t, y: y[1] - h_melted, direction=1))
+
+    sol = solve(
+        rhs, [setup.start_c, h_start], t_end_s, events=events, atol=[1e-5, 1e-2], max_step=60.0
+    )
+    beverage = tuple(y[0] for y in sol.y)
+    walls = tuple(solve_wall(at(y), y[0]).inner_wall_c for y in sol.y)
+    media = tuple(bath_state(env, y[1])[0] for y in sol.y)
+    curve = Curve(t_s=sol.t, beverage_c=beverage, inner_wall_c=walls, medium_c=media)
+    h_end = sol.y[-1][1]
+    extra = {
+        "bath_enthalpy_start_j": h_start,
+        "bath_enthalpy_end_j": h_end,
+        "bath_ice_end_kg": bath_state(env, h_end)[1],
+    }
+    return SimulationResult(curve, sol.events, sol.terminated_by, beverage[-1], extra)
 
 
 def towel_state(

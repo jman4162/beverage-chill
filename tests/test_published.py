@@ -57,3 +57,14 @@ def test_presets_are_fitted() -> None:
     p = load_presets()
     assert all(x.fitted for x in p.values())
     assert p["fan"].air_speed_m_s > p["typical"].air_speed_m_s > p["restricted"].air_speed_m_s
+
+
+def test_baths_with_stated_amounts_are_finite() -> None:
+    from beverage_chill.published import load_published_cases
+
+    cases = {c.id: c for c in load_published_cases()}
+    sg = cases["sg-water-ice-salt"].setup.environment
+    sintef = cases["sintef-can-saltice"].setup.environment
+    assert sg.ice_kg == 0.28 and sg.salt_kg == 0.25 and sg.water_kg == 0.2
+    assert sintef.water_kg == 5.0 and sintef.salt_kg == 1.25 and sintef.ice_kg == 1.0
+    assert cases["sintef-can-icewater"].setup.environment.ice_kg is None
