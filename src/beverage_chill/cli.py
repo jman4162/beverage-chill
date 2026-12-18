@@ -70,23 +70,39 @@ def rewrite_negative_values(argv: list[str]) -> list[str]:
     return out
 
 
-def _fmt_minutes(minutes: float) -> str:
-    if minutes < 10:
-        return f"{minutes:.1f} min"
-    whole = round(minutes)
+def _display_minutes(minutes: float) -> float:
+    """Round for display: 5 min from 30 min, 1 min from 10 min, else half a minute (min 0.5).
+
+    The model's errors against measurements run from about 10 to 40 %, so finer steps would
+    claim more than it knows. JSON output keeps full precision."""
+    if minutes >= 29.5:
+        return 5.0 * round(minutes / 5.0)
+    if minutes >= 9.75:
+        return float(round(minutes))
+    return max(0.5, round(minutes * 2.0) / 2.0)
+
+
+def _fmt_rounded(value: float) -> str:
+    whole = round(value)
+    if abs(value - whole) > 1e-9:
+        return f"{value:.1f} min"
     if whole < 60:
         return f"{whole} min"
     hours, rest = divmod(whole, 60)
     return f"{hours} h" if rest == 0 else f"{hours} h {rest} min"
 
 
+def _fmt_minutes(minutes: float) -> str:
+    return _fmt_rounded(_display_minutes(minutes))
+
+
 def _fmt_range(span: tuple[float, float]) -> str:
-    lo, hi = span
-    if hi < 10:
-        return f"{lo:.1f}-{hi:.1f} min"
+    lo, hi = (_display_minutes(m) for m in span)
+    if lo == hi:
+        return _fmt_rounded(lo)
     if hi < 60:
-        return f"{round(lo)}-{round(hi)} min"
-    return f"{_fmt_minutes(lo)} to {_fmt_minutes(hi)}"
+        return f"{_fmt_rounded(lo).removesuffix(' min')}-{_fmt_rounded(hi)}"
+    return f"{_fmt_rounded(lo)} to {_fmt_rounded(hi)}"
 
 
 def _add_common(p: argparse.ArgumentParser) -> None:
@@ -257,6 +273,11 @@ def _cmd_time(args: argparse.Namespace) -> int:
     codes = {w.code for w in e.warnings}
     if "already_cold" in codes:
         print("  Already at or below the target.")
+    elif "below_freezing" in codes:
+        print(
+            f"  It would start to freeze first: {_show(args, e.target_c)} is at or below its "
+            f"freezing point of about {_show(args, e.freezing_point.celsius)}."
+        )
     elif "unreachable" in codes:
         print(
             f"  It never reaches {_show(args, e.target_c)}: the target is at or below the "
@@ -270,15 +291,23 @@ def _cmd_time(args: argparse.Namespace) -> int:
             line += f" (range {_fmt_range(e.range_minutes)})"
         line += "."
         if e.check_at_minutes is not None:
-            line += f" First check at {_fmt_minutes(e.check_at_minutes)}."
+            # Already rounded down by estimate(); rounding again could move it past the fast end.
+            line += f" First check at {_fmt_rounded(e.check_at_minutes)}."
         print(line)
     fp = e.freezing_point
     freeze = f"  Freezes near {_show(args, fp.celsius)}."
     if e.can_freeze:
-        if e.bulk_freeze_minutes_fast is not None:
+        wall, bulk = e.wall_freeze_minutes_fast, e.bulk_freeze_minutes_fast
+        if wall is not None and bulk is not None:
             freeze += (
-                " Left in, it can reach that in about "
-                f"{_fmt_minutes(e.bulk_freeze_minutes_fast)} at the fast end of the range."
+                f" Ice can start at the wall after about {_fmt_minutes(wall)}, and the whole "
+                f"drink reaches its freezing point after about {_fmt_minutes(bulk)}, at the fast "
+                "end of the range."
+            )
+        elif bulk is not None:
+            freeze += (
+                " Left in, the whole drink can reach that in about "
+                f"{_fmt_minutes(bulk)} at the fast end of the range."
             )
         else:
             freeze += " This can freeze it if left in long enough."
@@ -290,7 +319,14 @@ def _cmd_time(args: argparse.Namespace) -> int:
     faster = _faster_options(args, e)
     if faster:
         print(f"  {faster}")
-    shown = {"already_cold", "unreachable", "not_reached", "can_freeze", "wall_ice"}
+    shown = {
+        "already_cold",
+        "below_freezing",
+        "unreachable",
+        "not_reached",
+        "can_freeze",
+        "wall_ice",
+    }
     for w in e.warnings:
         if w.code not in shown:
             print(f"  Note: {w.message}")

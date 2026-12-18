@@ -119,3 +119,54 @@ def test_unknown_airflow_range_respects_placement_factor() -> None:
     lo, hi = e.range_minutes
     assert lo < e.minutes < hi
     assert e.check_at_minutes is not None and e.check_at_minutes <= lo
+
+
+def test_target_below_freezing_has_no_ready_time() -> None:
+    # 20°F in a 14°F salt-ice bath: the lager (freezing near 28°F) would freeze first.
+    e = estimate(
+        "american-lager",
+        "can-12oz",
+        f_to_c(70),
+        target_c=f_to_c(20),
+        environment=salt_ice_bath(-10),
+    )
+    assert e.minutes is None
+    assert e.range_minutes is None
+    assert e.check_at_minutes is None
+    assert "below_freezing" in codes(e)
+    assert "target_near_freezing" not in codes(e)
+    assert "wall_ice" not in codes(e)
+    assert e.bulk_freeze_minutes_fast is not None and e.wall_freeze_minutes_fast is not None
+
+
+def test_target_at_freezing_point_counts_as_below() -> None:
+    fp = estimate("american-lager", "can-12oz", 21.0, environment=salt_ice_bath(-10)).freezing_point
+    e = estimate(
+        "american-lager", "can-12oz", 21.0, target_c=fp.celsius, environment=salt_ice_bath(-10)
+    )
+    assert e.minutes is None and "below_freezing" in codes(e)
+
+
+def test_target_just_above_freezing_keeps_time_and_note() -> None:
+    fp = estimate("american-lager", "can-12oz", 21.0, environment=salt_ice_bath(-10)).freezing_point
+    e = estimate(
+        "american-lager",
+        "can-12oz",
+        21.0,
+        target_c=fp.celsius + 0.5,
+        environment=salt_ice_bath(-10),
+    )
+    assert e.minutes is not None
+    assert "target_near_freezing" in codes(e)
+    assert "below_freezing" not in codes(e)
+
+
+def test_below_freezing_target_where_it_cannot_freeze_is_unreachable() -> None:
+    e = estimate("american-lager", "can-12oz", 21.0, target_c=-5.0, environment=ice_bath())
+    assert e.minutes is None
+    assert "unreachable" in codes(e) and "below_freezing" not in codes(e)
+
+
+def test_compare_methods_gives_no_time_below_freezing() -> None:
+    rows = compare_methods("american-lager", "can-12oz", 21.0, target_c=f_to_c(20))
+    assert all(r.minutes is None for r in rows)

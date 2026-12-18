@@ -125,3 +125,66 @@ def test_non_finite_inputs_exit_2(
     code, _, err = run(capsys, *args)
     assert code == 2
     assert "error" in err
+
+
+def test_below_freezing_target_says_it_freezes_first(capsys: pytest.CaptureFixture[str]) -> None:
+    code, out, _ = run(capsys, "can-12oz", "--salt-ice", "14F", "--to", "20F")
+    assert code == 0
+    assert "Ready in" not in out
+    assert (
+        "It would start to freeze first: 20°F is at or below its freezing point of about 28°F."
+        in out
+    )
+    assert "First check" not in out
+
+
+def test_freeze_line_gives_wall_and_bulk_times(capsys: pytest.CaptureFixture[str]) -> None:
+    code, out, _ = run(capsys, "can-12oz", "--freezer", "0F", "--airflow", "fan", "--to", "40F")
+    assert code == 0
+    import re
+
+    line = next(x for x in out.splitlines() if "Freezes near" in x)
+    m = re.search(
+        r"Ice can start at the wall after about (.+?), and the whole drink reaches its freezing "
+        r"point after about (.+?), at the fast end of the range\.",
+        line,
+    )
+    assert m, line
+
+
+@pytest.mark.parametrize(
+    ("minutes", "text"),
+    [
+        (71.0, "1 h 10 min"),
+        (104.0, "1 h 45 min"),
+        (31.0, "30 min"),
+        (60.0, "1 h"),
+        (29.6, "30 min"),
+        (15.4, "15 min"),
+        (10.2, "10 min"),
+        (9.8, "10 min"),
+        (6.4, "6.5 min"),
+        (4.2, "4 min"),
+        (0.2, "0.5 min"),
+    ],
+)
+def test_minutes_rounded_for_display(minutes: float, text: str) -> None:
+    from beverage_chill.cli import _fmt_minutes
+
+    assert _fmt_minutes(minutes) == text
+
+
+@pytest.mark.parametrize(
+    ("span", "text"),
+    [
+        ((31.0, 104.0), "30 min to 1 h 45 min"),
+        ((13.1, 16.9), "13-17 min"),
+        ((3.9, 4.6), "4-4.5 min"),
+        ((34.0, 55.0), "35-55 min"),
+        ((4.1, 4.2), "4 min"),
+    ],
+)
+def test_ranges_rounded_for_display(span: tuple[float, float], text: str) -> None:
+    from beverage_chill.cli import _fmt_range
+
+    assert _fmt_range(span) == text

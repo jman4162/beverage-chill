@@ -198,11 +198,12 @@ def estimate(
         )
     if setup.towel is not None:
         warnings.append(ChillWarning("towel_experimental", TOWEL_NOTE))
-    if target < fp.celsius + FREEZE_MARGIN_C:
+    below_freezing = can_freeze and target <= fp.celsius
+    if fp.celsius < target < fp.celsius + FREEZE_MARGIN_C:
         warnings.append(
             ChillWarning(
                 "target_near_freezing",
-                "The target is within 1 °C of the drink's freezing point (or below it).",
+                "The target is within 1 °C of the drink's freezing point.",
             )
         )
     if can_freeze:
@@ -224,6 +225,16 @@ def estimate(
             ChillWarning("already_cold", "The drink is already at or below the target.")
         )
         curve = Curve((0.0,), (start_c,), (start_c,))
+    elif below_freezing:
+        minutes = None
+        warnings.append(
+            ChillWarning(
+                "below_freezing",
+                "The target is at or below the drink's freezing point, so the drink would start "
+                "to freeze before reaching it. The model does not follow a freezing drink.",
+            )
+        )
+        curve = simulate(setup, freezing_point_c=fp.celsius, t_end_s=DEFAULT_T_END_S).curve
     elif target <= medium:
         minutes = None
         warnings.append(
@@ -259,7 +270,11 @@ def estimate(
         bulk_fast = _minutes(run_fast.events.get("bulk_freeze"))
         wall_fast = _minutes(run_fast.events.get("wall_freeze"))
         reference = low if low is not None else minutes
-        if wall_fast is not None and (reference is None or wall_fast < reference):
+        if (
+            not below_freezing
+            and wall_fast is not None
+            and (reference is None or wall_fast < reference)
+        ):
             warnings.append(
                 ChillWarning(
                     "wall_ice",
@@ -298,7 +313,8 @@ def compare_methods(
 ) -> list[MethodTime]:
     """Time to target in a freezer (airflow unknown), a 4 °C fridge, ice water and salt-ice."""
     bev, cont = _resolve(beverage, container)
-    _check_start(start_c, freezing_point(bev))
+    fp = freezing_point(bev)
+    _check_start(start_c, fp)
     target, _, _ = _target(bev, target_c)
     methods: list[tuple[str, Environment]] = [
         ("Freezer", freezer(freezer_temp_c)),
@@ -308,6 +324,10 @@ def compare_methods(
     ]
     out: list[MethodTime] = []
     for label, env in methods:
+        if target <= fp.celsius:
+            # Any method that gets there has frozen the drink first.
+            out.append(MethodTime(label, None, None))
+            continue
         setup = Setup(bev, cont, env, start_c)
         minutes = _minutes(time_to_target_s(setup, target))
         low, high = _time_range(setup, target) if minutes else (None, None)
