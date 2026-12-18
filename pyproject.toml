@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "beverage-chill"
-version = "0.1.0"
+version = "0.2.0"
 description = "Physics-based estimates of how long a beer or other drink takes to chill, checked against published measurements."
 readme = "README.md"
 license = "MIT"

@@ -69,7 +69,7 @@ heat taken out of a 12 oz bottle between 70 °F and 45 °F. The towel stays abov
 the drink is cold (2.7 to 5.7 °C at the target), so in this range its freezing plays no part.
 
 Left in longer, the towel freezes first (after 35 to 131 min depending on airflow), and the model
-still has the wrapped bottle reaching its freezing point 5 to 8 min sooner than an unwrapped one.
+still has the wrapped bottle reaching its freezing point 6 to 8 min sooner than an unwrapped one.
 A towel does not protect the drink from freezing.
 
 Use `beverage-chill towel <container> --freezer <temp>` to see the comparison for your own setup.

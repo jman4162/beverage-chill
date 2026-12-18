@@ -27,9 +27,9 @@ $ beverage-chill can-12oz --style ipa --from 70F --freezer 0F
 IPA, 12 oz (355 mL) can, freezer 0°F, airflow unknown
   70°F → 45°F (bottom of the IPA serving range 45-50°F (AHA))
   Ready in about 55 min (range 24 min to 1 h 20 min). First check at 20 min.
-  Freezes near 27°F. Left in, it can reach that in about 53 min at the fast end of the range.
+  Freezes near 27°F. Ice can start at the wall after about 50 min, and the whole drink reaches its freezing point after about 55 min, at the fast end of the range.
   Drinks can supercool below their freezing point and then freeze suddenly when opened or bumped, so a predicted freezing time is not a safe deadline.
-  Faster: ice water ~8.6 min, salt-ice ~3.2 min.
+  Faster: ice water ~8 min, salt-ice ~3 min.
 ```
 
 The range is wide because the airflow around the can is unknown. `--airflow restricted|typical|fan`
@@ -44,7 +44,7 @@ Use it with: beverage-chill can-12oz --profile home
 $ beverage-chill can-12oz --style ipa --profile home
 IPA, 12 oz (355 mL) can, freezer 0°F, airflow calibrated
   70°F → 45°F (bottom of the IPA serving range 45-50°F (AHA))
-  Ready in about 39 min (range 35-46 min). First check at 30 min.
+  Ready in about 40 min (range 35-45 min). First check at 30 min.
   ...
 ```
 
@@ -52,11 +52,16 @@ Compare methods side by side:
 
 ```console
 $ beverage-chill compare bottle-12oz --style pilsner --to 45F
-  Freezer 0°F, airflow unknown     54 min (range 24 min to 1 h 20 min)
-  Fridge 39°F                      3 h 13 min (range 2 h 37 min to 4 h 13 min)
-  Ice water                        12 min (range 11-13 min)
-  Salt-ice bath 14°F               4.8 min (range 4.6-5.1 min)
+  Freezer 0°F, airflow unknown     55 min (range 24 min to 1 h 20 min)
+  Fridge 39°F                      3 h 15 min (range 2 h 35 min to 4 h 15 min)
+  Ice water                        11 min (range 10-13 min)
+  Salt-ice bath 14°F               4.5 min (range 4.5-5 min)
 ```
+
+A small ice bath warms as the drink melts its ice. `--bath-size bowl` (0.5 kg of ice, 0.5 L of
+water) or `--bath-size bucket` (2 kg, 2 L) models that; without it the bath holds its temperature.
+A target at or below the drink's freezing point gets no ready time, because the drink would start
+to freeze first.
 
 Other commands: `beverage-chill towel bottle-12oz --freezer -6F` (wet towel, experimental),
 `beverage-chill styles`, `beverage-chill containers`. Add `--json` for machine-readable output and

@@ -38,17 +38,38 @@ Choose one environment; the default is `--freezer 0F`.
 Freezer options: `--airflow unknown|restricted|typical|fan|<m/s>` (default `unknown`, which gives
 the widest range), `--profile NAME` to use a calibration, `--profiles-file PATH`.
 
+Bath option: `--bath-size bucket|bowl` gives the ice bath a fixed amount of ice (bucket: 2 kg of
+ice and 2 L of water; bowl: 0.5 kg and 0.5 L, both assumptions), so it warms as the drink melts
+the ice. A salt-ice bath gets the salt that puts it at its stated temperature. Without the option
+the bath holds its temperature.
+
 Other options: `--towel` wraps the container in a wet paper towel (experimental), `--lying` lays it
 on its side.
+
+Displayed times are rounded: to 5 min from 30 min up, to 1 min from 10 to 30 min, to half a minute
+below that. `--json` gives full precision.
+
+The freeze line gives two times at the fast end of the range: when ice can start at the inside
+wall, and when the whole drink reaches its freezing point. The wall comes first. A target at or
+below the freezing point gets no ready time:
+
+```console
+$ beverage-chill can-12oz --salt-ice 14F --to 20F
+American lager, 12 oz (355 mL) can, salt-ice bath 14°F
+  70°F → 20°F (your target)
+  It would start to freeze first: 20°F is at or below its freezing point of about 28°F.
+  Freezes near 28°F. Ice can start at the wall after about 1.5 min, and the whole drink reaches its freezing point after about 7 min, at the fast end of the range.
+  Drinks can supercool below their freezing point and then freeze suddenly when opened or bumped, so a predicted freezing time is not a safe deadline.
+```
 
 ```console
 $ beverage-chill can-12oz --style ipa --from 70F --freezer 0F
 IPA, 12 oz (355 mL) can, freezer 0°F, airflow unknown
   70°F → 45°F (bottom of the IPA serving range 45-50°F (AHA))
   Ready in about 55 min (range 24 min to 1 h 20 min). First check at 20 min.
-  Freezes near 27°F. Left in, it can reach that in about 53 min at the fast end of the range.
+  Freezes near 27°F. Ice can start at the wall after about 50 min, and the whole drink reaches its freezing point after about 55 min, at the fast end of the range.
   Drinks can supercool below their freezing point and then freeze suddenly when opened or bumped, so a predicted freezing time is not a safe deadline.
-  Faster: ice water ~8.6 min, salt-ice ~3.2 min.
+  Faster: ice water ~8 min, salt-ice ~3 min.
 ```
 
 ## compare
@@ -78,4 +99,4 @@ is ±15 % on the factor.
 ## Exit codes
 
 0 on success; 2 for an unknown id, a bad temperature, a start temperature at or below the drink's
-freezing point, or a missing profile. The message names close matches for mistyped ids.
+freezing point, a missing profile, or `--bath-size` without `--ice` or `--salt-ice`. The message names close matches for mistyped ids.

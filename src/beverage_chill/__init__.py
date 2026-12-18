@@ -17,7 +17,7 @@ from beverage_chill.freezing import FreezingPoint, freezing_point
 from beverage_chill.model import Setup, SimulationResult, Towel, simulate
 from beverage_chill.serving import serving_range_c
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "Beverage",

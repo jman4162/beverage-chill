@@ -14,15 +14,18 @@ Handbook), sugars (Goff's sucrose table with sucrose equivalents) and dissolved 
 | IPA | −3.0 °C (27 °F) |
 | Belgian tripel | −3.8 °C (25 °F) |
 | Cola | −1.5 °C (29 °F) |
-| White wine, 12 % ABV | −4.7 °C (24 °F) |
+| White wine, 12 % ABV | −4.7 °C (23 °F) |
 
 Strong spirits (above 22 % alcohol by weight, about 27 % ABV) are outside the ethanol table and
 raise an error.
 
 ## What the warnings mean
 
-- **This can freeze it.** The cooling medium is colder than the drink's freezing point. The time
-  shown is when the bulk of the drink reaches its freezing point at the fast end of the range.
+- **This can freeze it.** The cooling medium is colder than the drink's freezing point. Two times
+  are shown at the fast end of the range: when the inside wall reaches the freezing point, so ice
+  can start there, and when the whole drink does. The wall comes first.
+- **It would start to freeze first.** The target is at or below the drink's freezing point. There
+  is no ready time, because the model does not follow a drink that is freezing.
 - **Ice can start at the wall.** The inside wall reaches the freezing point before the drink
   reaches the target. This happens in salt-ice baths, where the outside film is strong.
 - **Supercooling.** A sealed drink can cool below its freezing point without freezing, then freeze

@@ -4,6 +4,10 @@
 
 ::: beverage_chill.environments
 
+::: beverage_chill.bath
+    options:
+      members: [liquidus_c, salinity_wt_pct, bath_state, bath_enthalpy_j, EUTECTIC_C]
+
 ::: beverage_chill.model
     options:
       members: [Towel, Setup, SimulationResult, Curve, simulate, time_to_target_s]
