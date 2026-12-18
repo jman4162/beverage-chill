@@ -25,8 +25,11 @@ temperature that balances the inside and outside fluxes with a bracketing (Illin
 between the sink and beverage temperatures: at most 100 iterations, stopping when a step moves the
 temperature by less than 1e-11 relative. Because the inside film evaluates the expansion
 coefficient at its mean temperature, the balance can have two roots when the film spans water's
-density maximum, and the flux then jumps once (in a −10 °C salt-ice can, by about a third between
-11.65 and 11.70 °C). A density-difference Rayleigh number would remove the jump; it is not in v0.1.
+density maximum (3.98 °C), and the flux jumps where the solve switches root. In a −10 °C salt-ice
+bath a 12 oz can jumps once, by about a third between 11.65 and 11.70 °C. In 0 °C ice water every
+container jumps twice: the 12 oz can drops 24 % between 11.19 and 11.18 °C and rises 19 % between
+6.13 and 6.14 °C (12 oz bottle: 13.18 and 5.82 °C). A density-difference Rayleigh number would
+remove the jumps; it is not in v0.1.
 [`model.solve_wall`]
 
 The heat-transfer area A is the wetted side (π·D_o·H_liquid) plus the base, plus the lid for cans

@@ -128,25 +128,29 @@ def test_wall_freeze_reported_when_wall_starts_frozen() -> None:
 
 
 @pytest.mark.parametrize(
-    ("container", "env_name", "lo", "hi"),
+    ("container", "env_name", "lo", "hi", "max_jumps"),
     [
-        ("can-12oz", "salt", 11.0, 12.0),
-        ("can-12oz-sleek", "fan", 5.5, 6.5),
-        ("can-12oz", "salt", 2.0, 7.0),
+        ("can-12oz", "salt", 11.0, 12.0, 1),
+        ("can-12oz-sleek", "fan", 5.5, 6.5, 1),
+        ("can-12oz", "salt", 2.0, 7.0, 1),
+        ("can-12oz", "ice", 4.0, 13.0, 2),
+        ("bottle-12oz", "ice", 4.0, 14.0, 2),
     ],
 )
 def test_wall_solution_converges_without_oscillation(
-    container: str, env_name: str, lo: float, hi: float
+    container: str, env_name: str, lo: float, hi: float, max_jumps: int
 ) -> None:
-    from beverage_chill.environments import salt_ice_bath
+    from beverage_chill.environments import ice_bath, salt_ice_bath
     from beverage_chill.model import outside_h
 
-    env = salt_ice_bath(-10) if env_name == "salt" else freezer(-18, "fan")
+    env = {"salt": salt_ice_bath(-10), "ice": ice_bath(), "fan": freezer(-18, "fan")}[env_name]
     setup = Setup(get_beverage("american-lager"), get_container(container), env, 21.0)
     c = setup.container
     area = c.heat_transfer_area_m2()
-    medium = -10.0 if env_name == "salt" else -18.0
-    temps = [lo + 0.05 * i for i in range(round((hi - lo) / 0.05) + 1)]
+    medium = {"salt": -10.0, "ice": 0.0, "fan": -18.0}[env_name]
+    # 0.01 °C steps: coarser steps count the steep but continuous rise just past a root switch
+    # as a second jump.
+    temps = [lo + 0.01 * i for i in range(round((hi - lo) / 0.01) + 1)]
     qs = []
     for t in temps:
         w = solve_wall(setup, t)
@@ -156,7 +160,8 @@ def test_wall_solution_converges_without_oscillation(
         assert inside == pytest.approx(w.q_w, rel=1e-6)
         assert outside == pytest.approx(w.q_w, rel=1e-6)  # converged flux balance
         qs.append(w.q_w)
-    # The old fixed-point solve flipped between branches at many temperatures. Near water's
-    # density maximum the balance can have two roots, so allow one switch, not oscillation.
+    # The old fixed-point solve flipped between branches at many temperatures. When the inside
+    # film spans water's density maximum the balance can have two roots, so the flux may switch
+    # branch once (salt-ice) or twice (ice water, entering and leaving the two-root region).
     jumps = sum(abs(b - a) > 0.05 * max(abs(a), abs(b)) for a, b in pairwise(qs))
-    assert jumps <= 1, qs
+    assert jumps <= max_jumps, qs
