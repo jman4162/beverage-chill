@@ -130,11 +130,11 @@ def test_wall_freeze_reported_when_wall_starts_frozen() -> None:
 @pytest.mark.parametrize(
     ("container", "env_name", "lo", "hi", "max_jumps"),
     [
-        ("can-12oz", "salt", 11.0, 12.0, 1),
-        ("can-12oz-sleek", "fan", 5.5, 6.5, 1),
-        ("can-12oz", "salt", 2.0, 7.0, 1),
-        ("can-12oz", "ice", 4.0, 13.0, 2),
-        ("bottle-12oz", "ice", 4.0, 14.0, 2),
+        ("can-12oz", "salt", 11.0, 12.0, 0),
+        ("can-12oz-sleek", "fan", 5.5, 6.5, 0),
+        ("can-12oz", "salt", 2.0, 7.0, 0),
+        ("can-12oz", "ice", 4.0, 13.0, 0),
+        ("bottle-12oz", "ice", 4.0, 14.0, 0),
     ],
 )
 def test_wall_solution_converges_without_oscillation(
@@ -160,8 +160,65 @@ def test_wall_solution_converges_without_oscillation(
         assert inside == pytest.approx(w.q_w, rel=1e-6)
         assert outside == pytest.approx(w.q_w, rel=1e-6)  # converged flux balance
         qs.append(w.q_w)
-    # The old fixed-point solve flipped between branches at many temperatures. When the inside
-    # film spans water's density maximum the balance can have two roots, so the flux may switch
-    # branch once (salt-ice) or twice (ice water, entering and leaving the two-root region).
+    # v0.1 evaluated buoyancy with β at the film's mean temperature, which gave the balance two
+    # roots near water's density maximum and made the flux jump once or twice. The largest
+    # density difference across the film gives one root, so the flux has no jumps.
     jumps = sum(abs(b - a) > 0.05 * max(abs(a), abs(b)) for a, b in pairwise(qs))
     assert jumps <= max_jumps, qs
+
+
+def test_water_film_buoyancy_is_the_density_difference_away_from_the_maximum() -> None:
+    from beverage_chill.properties import water_density, water_film_beta
+
+    rho = water_density(15.0)
+    beta = water_film_beta(20.0, 10.0, rho)
+    assert beta * rho * 10.0 == pytest.approx(water_density(10.0) - water_density(20.0))
+
+
+def test_water_film_buoyancy_uses_the_density_maximum_inside_the_film() -> None:
+    from beverage_chill.properties import WATER_DENSITY_MAX_C, water_density, water_film_beta
+
+    rho = water_density(4.0)
+    beta = water_film_beta(8.0, 0.0, rho)
+    expected = water_density(WATER_DENSITY_MAX_C) - water_density(8.0)
+    assert beta * rho * 8.0 == pytest.approx(expected)
+    # Colder wall, same bulk: the buoyancy never shrinks, which keeps the wall balance single-rooted.
+    assert water_film_beta(8.0, -1.0, rho) * 9.0 >= beta * 8.0 * (1.0 - 1e-12)
+
+
+def _balance_roots(setup: Setup, beverage_c: float, n: int = 300) -> int:
+    from beverage_chill.environments import medium_temp_c
+    from beverage_chill.model import outside_h
+
+    c = setup.container
+    area = c.heat_transfer_area_m2()
+    r_wall = max(c.wall_resistance_area() / area, 1e-12)
+    sink = medium_temp_c(setup.environment)
+
+    def f(t_wi: float) -> float:
+        q_i = inside_h(setup, beverage_c, t_wi) * area * (beverage_c - t_wi)
+        t_wo = t_wi - q_i * r_wall
+        return q_i - outside_h(setup, t_wo, c.emissivity) * area * (t_wo - sink)
+
+    xs = [sink + (beverage_c - sink) * i / n for i in range(1, n)]
+    vals = [f(x) for x in xs]
+    return sum(1 for a, b in pairwise(vals) if a * b < 0)
+
+
+@pytest.mark.parametrize("container", ["can-12oz", "can-12oz-sleek", "bottle-12oz", "pet-2l"])
+@pytest.mark.parametrize("env_name", ["ice", "salt", "fan"])
+@pytest.mark.parametrize("orientation", ["upright", "lying"])
+def test_wall_balance_has_one_root(container: str, env_name: str, orientation: str) -> None:
+    from beverage_chill.environments import ice_bath, salt_ice_bath
+
+    env = {"ice": ice_bath(), "salt": salt_ice_bath(-10), "fan": freezer(-18, "fan")}[env_name]
+    setup = Setup(
+        get_beverage("american-lager"),
+        get_container(container),
+        env,
+        21.0,
+        orientation=orientation,
+    )
+    temps = [0.5 + 0.25 * i for i in range(60)]
+    multi = [t for t in temps if _balance_roots(setup, t) > 1]
+    assert multi == []

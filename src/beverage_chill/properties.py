@@ -51,15 +51,43 @@ def air_props(t_c: float) -> FluidProps:
     return _props(rho=rho, cp=1006.0, k=k, mu=mu, beta=1.0 / T)
 
 
+WATER_DENSITY_MAX_C = 3.9863
+WATER_PROPS_MIN_C = -5.0
+
+
 def water_density(t_c: float) -> float:
     """Liquid water density (kg/m³), Thiesen-type fit with its maximum at 3.9863 °C."""
     T = t_c
     return 1000.0 * (1.0 - (T + 288.9414) / (508929.2 * (T + 68.12963)) * (T - 3.9863) ** 2)
 
 
+def water_film_beta(bulk_c: float, wall_c: float, rho: float) -> float:
+    """Effective expansion coefficient (1/K) for a water film between ``bulk_c`` and ``wall_c``.
+
+    Buoyancy is the largest density difference between the bulk and any temperature in the film,
+    Δρ_eff = max(ρ_max − ρ_bulk, ρ_bulk − ρ_min) over [wall, bulk], returned as Δρ_eff/(ρ·|ΔT|)
+    so it can stand in for β in g·β·ΔT. Away from the density maximum this is the plain density
+    difference. When the film spans 3.98 °C the densest water in it sets the buoyancy, so Δρ_eff
+    never shrinks as the wall gets colder and the wall balance has one root. Temperatures below
+    −5 °C are evaluated at −5 °C, like :func:`water_props`.
+    """
+    b = max(bulk_c, WATER_PROPS_MIN_C)
+    w = max(wall_c, WATER_PROPS_MIN_C)
+    if abs(b - w) < 1e-9:
+        return water_props(b).beta
+    lo, hi = min(b, w), max(b, w)
+    rho_lo, rho_hi = water_density(lo), water_density(hi)
+    rho_max = water_density(WATER_DENSITY_MAX_C) if lo <= WATER_DENSITY_MAX_C <= hi else None
+    densest = max(rho_lo, rho_hi) if rho_max is None else rho_max
+    lightest = min(rho_lo, rho_hi)
+    rho_bulk = water_density(b)
+    delta = max(densest - rho_bulk, rho_bulk - lightest)
+    return max(delta / (rho * abs(bulk_c - wall_c)), 1e-6)
+
+
 def water_props(t_c: float) -> FluidProps:
     """Liquid water properties. Evaluated at no less than −5 °C (supercooled liquid)."""
-    T = max(t_c, -5.0)
+    T = max(t_c, WATER_PROPS_MIN_C)
     rho = water_density(T)
     mu = 2.414e-5 * 10.0 ** (247.8 / (T + KELVIN - 140.0))
     k = 0.561 + 0.00190 * T - 8e-6 * T * T

@@ -36,6 +36,7 @@ from beverage_chill.properties import (
     lewis_number,
     vapor_density_ice,
     vapor_density_water,
+    water_film_beta,
     water_props,
 )
 
@@ -123,8 +124,10 @@ def _natural_h(setup: Setup, props: FluidProps, delta_t: float, inside: bool) ->
 
 
 def inside_h(setup: Setup, beverage_c: float, inner_wall_c: float) -> float:
-    """Liquid-side natural convection coefficient, water properties at the film temperature."""
+    """Liquid-side natural convection coefficient: water properties at the film temperature,
+    buoyancy from the largest density difference across the film (:func:`water_film_beta`)."""
     props = water_props(0.5 * (beverage_c + inner_wall_c))
+    props = replace(props, beta=water_film_beta(beverage_c, inner_wall_c, props.rho))
     return _natural_h(setup, props, beverage_c - inner_wall_c, inside=True)
 
 
@@ -136,7 +139,11 @@ def outside_convection_h(setup: Setup, surface_c: float) -> float:
     if isinstance(env, AirEnvironment):
         props, speed = air_props(film), env.air_speed_m_s
     else:
-        props = water_props(film) if env.liquid == "water" else brine_props(film)
+        if env.liquid == "water":
+            props = water_props(film)
+            props = replace(props, beta=water_film_beta(medium, surface_c, props.rho))
+        else:
+            props = brine_props(film)
         speed = env.stirred_m_s
     h_nat = _natural_h(setup, props, surface_c - medium, inside=False)
     if speed <= 0:

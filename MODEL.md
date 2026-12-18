@@ -23,13 +23,13 @@ h_i is the liquid-side film, t/k the wall conduction (matters for glass and PET)
 outside film. h_i and h_o depend on the wall temperatures, so the solve finds the inner-wall
 temperature that balances the inside and outside fluxes with a bracketing (Illinois) root search
 between the sink and beverage temperatures: at most 100 iterations, stopping when a step moves the
-temperature by less than 1e-11 relative. Because the inside film evaluates the expansion
-coefficient at its mean temperature, the balance can have two roots when the film spans water's
-density maximum (3.98 °C), and the flux jumps where the solve switches root. In a −10 °C salt-ice
-bath a 12 oz can jumps once, by about a third between 11.65 and 11.70 °C. In 0 °C ice water every
-container jumps twice: the 12 oz can drops 24 % between 11.19 and 11.18 °C and rises 19 % between
-6.13 and 6.14 °C (12 oz bottle: 13.18 and 5.82 °C). A density-difference Rayleigh number would
-remove the jumps; it is not in v0.1.
+temperature by less than 1e-11 relative. With the film buoyancy described under heat-transfer
+coefficients, the balance has one root, so the flux changes smoothly with the drink's temperature.
+v0.1 evaluated β at the film's mean temperature instead; near water's density maximum that gave the
+balance two roots, and the flux jumped where the solve switched between them (in 0 °C ice water, a
+12 oz can's flux rose by about a third as it cooled through 11.2 °C and fell by about a sixth at
+6.1 °C). A test checks for one root on a fine grid for each container, environment and
+orientation.
 [`model.solve_wall`]
 
 The heat-transfer area A is the wetted side (π·D_o·H_liquid) plus the base, plus the lid for cans
@@ -70,9 +70,23 @@ All in [`correlations.py`]. Properties are evaluated at the film temperature.
 | Radiation (air only) | h_r = ε·σ·(T_s² + T_∞²)·(T_s + T_∞), surroundings at air temperature | gray, view factor 1 |
 | Evaporation (towel) | Chilton-Colburn: h_m = h_conv / (ρ_air·cp_air·Le^(2/3)) | analogy |
 
-Inside the drink the expansion coefficient β comes from a water density fit with its maximum at
-3.99 °C, floored at 1e-6 1/K, so internal convection weakens near 4 °C. Beer's density maximum
-sits a little lower; the model uses pure water. [`properties.py`]
+**Buoyancy in water films.** For the film inside the drink and the film outside a container in a
+water bath, the Rayleigh number uses the largest density difference between the bulk fluid and any
+temperature in the film, in place of β·ΔT:
+
+Ra = g·(Δρ_eff/ρ)·L³/(ν·α), Δρ_eff = max(ρ_max − ρ_bulk, ρ_bulk − ρ_min)
+
+where ρ_max and ρ_min are the largest and smallest water densities between the wall and bulk
+temperatures. ρ_max is the density at 3.99 °C when the film spans that temperature. Away from the
+density maximum this is the ordinary density difference ρ(T_wall) − ρ(T_bulk). When the film spans
+3.99 °C, the densest water in it sets the buoyancy, so Δρ_eff never shrinks as the wall gets colder
+and the wall balance has one root. This is a modeling choice made for that property, not a
+published correlation. It leaves out the weaker heat transfer of a two-way boundary layer, which
+forms near the density maximum when water next to the wall rises while water farther out sinks
+(Carey, Gebhart & Mollendorf 1980), so it can overstate convection there. Water densities come from
+a fit with its maximum at 3.99 °C, evaluated at no less than −5 °C, with Δρ_eff/(ρ·ΔT) floored at
+1e-6 1/K. Beer's density maximum sits a little lower; the model uses pure water. Brine and air films
+use β at the film temperature. [`properties.water_film_beta`]
 
 Property fits: air from the ideal-gas law and Sutherland's law; water density from a Thiesen-type
 fit, viscosity from a Vogel-type equation, conductivity quadratic in T; saturation vapor pressure
@@ -172,8 +186,7 @@ glass. [`serving.py`, `data/beverages.json`]
 
 ## Sources
 
-- Butts, R. & Murillo, A. (2023). Cooling Beer with a Wet Paper Towel. *Qeios*.
-  doi:10.32388/AARDLP.2
+- Butts, D. & Murillo, M. (2023). Cooling Beer with a Wet Paper Towel. *Qeios* 5. doi:10.32388/AARDLP.2
 - SINTEF (Thinn, 2025). What's the most efficient way to cool a drink? Blog post with Datawrapper
   data: datawrapper.dwcdn.net/MDjWk/1 (can), datawrapper.dwcdn.net/2LPQr/1 (bottle).
 - Schulze Grachtrup, D., Kraken, M., van Elten, N. & Süllow, S. (2017). A setup for fast cooling
@@ -181,6 +194,8 @@ glass. [`serving.py`, `data/beverages.json`]
 - Churchill, S. W. & Chu, H. H. S. (1975). Correlating equations for laminar and turbulent free
   convection from a vertical plate; ... from a horizontal cylinder. *Int. J. Heat Mass Transfer*
   18, 1323-1329 and 1049-1053.
+- Carey, V. P., Gebhart, B. & Mollendorf, J. C. (1980). Buoyancy force reversals in vertical
+  natural convection flows in cold water. *J. Fluid Mech.* 97, 279-297.
 - Churchill, S. W. & Bernstein, M. (1977). A correlating equation for forced convection from gases
   and liquids to a circular cylinder in crossflow. *J. Heat Transfer* 99, 300-306.
 - Lange's Handbook of Chemistry (1967), ethanol-water freezing points.
