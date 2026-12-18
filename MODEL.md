@@ -119,8 +119,9 @@ and the wall balance has one root. This is a modeling choice made for that prope
 published correlation. It leaves out the weaker heat transfer of a two-way boundary layer, which
 forms near the density maximum when water next to the wall rises while water farther out sinks
 (Carey, Gebhart & Mollendorf 1980), so it can overstate convection there. Water densities come from
-a fit with its maximum at 3.99 °C, evaluated at no less than −5 °C, with Δρ_eff/(ρ·ΔT) floored at
-1e-6 1/K. Beer's density maximum sits a little lower; the model uses pure water. Brine and air films
+a fit with its maximum at 3.99 °C, evaluated at no less than −5 °C. Below −5 °C both the density
+difference and the temperature span it is divided by use −5 °C, so Δρ_eff/(ρ·ΔT) extrapolates
+linearly there; it is floored at 1e-6 1/K. Beer's density maximum sits a little lower; the model uses pure water. Brine and air films
 use β at the film temperature. [`properties.water_film_beta`]
 
 Property fits: air from the ideal-gas law and Sutherland's law; water density from a Thiesen-type
@@ -213,7 +214,7 @@ glass. [`serving.py`, `data/beverages.json`]
 ## Known biases and limits
 
 - Bath and fridge predictions use no fitted number. SINTEF's ice water and salt-ice come out
-  7-11 % slow and fridges 15-16 % fast; see `docs/validation.md`.
+  7-10 % slow and fridges 15-16 % fast; see `docs/validation.md`.
 - 8 °C water baths come out 33-46 % slow. Natural convection in water near its density maximum
   is weak in the model; the measured baths may have been mixed by handling.
 - Schulze Grachtrup's baths come out fast: −19 % in ice water and −61 % in a water-ice-salt bath

@@ -86,6 +86,34 @@ GOLDEN_INPUTS: tuple[dict[str, Any], ...] = (
         "target_c": 7.2,
         "towel": True,
     },
+    # Finite baths, one per branch of bath_state: on the liquidus, at the eutectic, ice melted.
+    {
+        "id": "lager-can-salt-ice-bowl",
+        "beverage": "american-lager",
+        "container": "can-12oz",
+        "environment": {"kind": "salt-ice", "water_kg": 0.5, "ice_kg": 0.5, "salt_kg": 0.08},
+        "start_c": 21.1,
+        "target_c": None,
+        "towel": False,
+    },
+    {
+        "id": "water-bottle-salt-ice-eutectic",
+        "beverage": "water",
+        "container": "bottle-12oz",
+        "environment": {"kind": "salt-ice", "water_kg": 0.2, "ice_kg": 0.28, "salt_kg": 0.25},
+        "start_c": 20.0,
+        "target_c": 8.0,
+        "towel": False,
+    },
+    {
+        "id": "cola-pet-ice-runs-out",
+        "beverage": "cola",
+        "container": "pet-2l",
+        "environment": {"kind": "ice-water", "water_kg": 0.5, "ice_kg": 0.1, "salt_kg": 0.0},
+        "start_c": 21.1,
+        "target_c": None,
+        "towel": False,
+    },
 )
 
 

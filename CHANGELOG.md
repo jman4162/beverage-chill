@@ -18,7 +18,7 @@ Model fixes after an outside review of the blog post. Every predicted time moved
 - Displayed times are rounded (5 min from 30 min up, 1 min from 10 min, half a minute below).
 - MODEL.md: corrected Butts & Murillo citation (David Butts, Michael Murillo), rewritten wall-solve
   section, bath model, updated known limits.
-- Validation: SINTEF ice water +16/+18 % -> +7/+9 %, SINTEF salt-ice +19 % -> +11 %, Schulze
+- Validation: SINTEF ice water +16/+18 % -> +7/+9 %, SINTEF salt-ice +19 % -> +10 %, Schulze
   Grachtrup ice water -13 % -> -19 %, their water-ice-salt bath -58 % -> -61 %.
 
 ## 0.1.0 (2026-12-17)

@@ -69,7 +69,8 @@ def water_film_beta(bulk_c: float, wall_c: float, rho: float) -> float:
     so it can stand in for β in g·β·ΔT. Away from the density maximum this is the plain density
     difference. When the film spans 3.98 °C the densest water in it sets the buoyancy, so Δρ_eff
     never shrinks as the wall gets colder and the wall balance has one root. Temperatures below
-    −5 °C are evaluated at −5 °C, like :func:`water_props`.
+    −5 °C are evaluated at −5 °C, like :func:`water_props`, in the density difference and in the
+    temperature span it is divided by, so the film extrapolates linearly below −5 °C.
     """
     b = max(bulk_c, WATER_PROPS_MIN_C)
     w = max(wall_c, WATER_PROPS_MIN_C)
@@ -82,7 +83,7 @@ def water_film_beta(bulk_c: float, wall_c: float, rho: float) -> float:
     lightest = min(rho_lo, rho_hi)
     rho_bulk = water_density(b)
     delta = max(densest - rho_bulk, rho_bulk - lightest)
-    return max(delta / (rho * abs(bulk_c - wall_c)), 1e-6)
+    return max(delta / (rho * (hi - lo)), 1e-6)
 
 
 def water_props(t_c: float) -> FluidProps:

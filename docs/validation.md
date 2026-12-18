@@ -39,7 +39,7 @@ Median absolute error: 11% over 6 cases.
 | Case | Source | Setup | Measured (min) | Model (min) | Error |
 |---|---|---|---|---|---|
 | sintef-can-icewater | SINTEF (Thinn) 2025 | 330 mL can, ice water | 11.2 | 12.0 | +7% |
-| sintef-can-saltice | SINTEF (Thinn) 2025 | 330 mL can, salt-ice water -16 °C | 2.4 | 2.7 | +11% |
+| sintef-can-saltice | SINTEF (Thinn) 2025 | 330 mL can, salt-ice water -16 °C | 2.4 | 2.6 | +10% |
 | sintef-can-fridge | SINTEF (Thinn) 2025 | 330 mL can, fridge 4 °C, to 9 °C | 161.8 | 136.5 | -16% |
 | sintef-can-water8 | SINTEF (Thinn) 2025 | 330 mL can, 8 °C water bath, to 9 °C | 15.9 | 21.1 | +33% |
 | sintef-bottle-icewater | SINTEF (Thinn) 2025 | 1.5 L bottle, ice water | 23.6 | 25.8 | +9% |
@@ -68,7 +68,7 @@ The wet-towel runs use the same fitted placement factors and towel inputs fixed 
 comparison. The model matches the two low-airflow runs (−1 %, +2 %) and is 25 % fast in front of
 the fan, where Butts & Murillo measured almost no towel benefit. See the wet-towel page.
 
-Bath and fridge cases use no fitted number. SINTEF's ice water and salt-ice come out 7-11 % slow
+Bath and fridge cases use no fitted number. SINTEF's ice water and salt-ice come out 7-10 % slow
 and both fridge runs 15-16 % fast. Two groups miss by more:
 
 - 8 °C water baths (+33 %, +46 %). Water near 4-8 °C barely changes density with temperature, so

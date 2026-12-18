@@ -222,3 +222,15 @@ def test_wall_balance_has_one_root(container: str, env_name: str, orientation: s
     temps = [0.5 + 0.25 * i for i in range(60)]
     multi = [t for t in temps if _balance_roots(setup, t) > 1]
     assert multi == []
+
+
+def test_water_film_buoyancy_is_continuous_at_the_property_floor() -> None:
+    # Properties stop at -5 °C. With the wall below that, buoyancy must neither vanish as the drink
+    # nears -5 °C nor jump when it passes: both sides match the plain coefficient at -5 °C.
+    from beverage_chill.properties import WATER_PROPS_MIN_C, water_film_beta, water_props
+
+    floor = water_props(WATER_PROPS_MIN_C)
+    above = water_film_beta(WATER_PROPS_MIN_C + 1e-6, -8.0, floor.rho)
+    below = water_film_beta(WATER_PROPS_MIN_C - 1e-6, -8.0, floor.rho)
+    assert above == pytest.approx(floor.beta, rel=1e-3)
+    assert below == pytest.approx(floor.beta, rel=1e-3)
