@@ -20,8 +20,14 @@ carry the same heat flux through three resistances in series:
 q = (T_b − T_∞) / (1/(h_i·A) + t/(k·A) + 1/(h_o·A))
 
 h_i is the liquid-side film, t/k the wall conduction (matters for glass and PET), and h_o the
-outside film. h_i and h_o depend on the wall temperatures, so the solve iterates (fixed point with
-0.5 relaxation, at most 80 iterations, tolerance 1e-7 K). [`model.solve_wall`]
+outside film. h_i and h_o depend on the wall temperatures, so the solve finds the inner-wall
+temperature that balances the inside and outside fluxes with a bracketing (Illinois) root search
+between the sink and beverage temperatures: at most 100 iterations, stopping when a step moves the
+temperature by less than 1e-11 relative. Because the inside film evaluates the expansion
+coefficient at its mean temperature, the balance can have two roots when the film spans water's
+density maximum, and the flux then jumps once (in a −10 °C salt-ice can, by about a third between
+11.65 and 11.70 °C). A density-difference Rayleigh number would remove the jump; it is not in v0.1.
+[`model.solve_wall`]
 
 The heat-transfer area A is the wetted side (π·D_o·H_liquid) plus the base, plus the lid for cans
 (thin metal over a small headspace). Glass and PET bottles lose nothing through the neck in this
