@@ -155,9 +155,10 @@ off; the wet-towel docs page shows both.
 ## Integration
 
 Pure-Python Dormand-Prince 5(4) with an embedded error estimate, rtol 1e-6, absolute tolerance
-1e-5 K on the drink (1e-2 J on towel enthalpy, 1e-7 g on towel water), largest step 60 s (20 s
-with a towel). Events (target reached, inner wall at the freezing point, bulk at the freezing
-point, towel fully frozen, towel dry) are located by bisection on single steps. Results are
+1e-5 K on the drink (1e-2 J on towel or bath enthalpy, 1e-7 g on towel water), largest step 60 s
+(20 s with a towel). Events (target reached, inner wall at the freezing point, bulk at the freezing
+point, towel fully frozen, towel dry, last bath ice melted) are located by bisection on single
+steps. Results are
 deterministic, so a port to another language can match `tests/golden/cases.json`.
 [`integrate.py`]
 
@@ -174,7 +175,9 @@ The range is a sensitivity range, not a statistical interval:
 - Calibrated profile: f·(1 ± 0.15).
 
 The spreads 0.25, 0.2 and 0.15 are assumptions. "First check at" is the fast end of the range,
-rounded down to 5 min (to 1 min below 10 min).
+rounded down to 5 min (to 1 min below 10 min). The CLI rounds other displayed times to 5 min from
+30 min up, to 1 min from 10 to 30 min and to half a minute below that; `--json` keeps full
+precision.
 
 ## Freezing point
 
@@ -194,7 +197,11 @@ rounded down to 5 min (to 1 min below 10 min).
 
 Freeze warnings start 1 °C above the computed point. Drinks can supercool below their freezing
 point and freeze when opened or bumped, so a predicted time to freezing is never a safe deadline.
-Freeze times are reported from the fast end of the range.
+Freeze times are reported from the fast end of the range, as two numbers: when the inner wall
+reaches the freezing point (ice can start there) and when the whole drink does. The wall comes
+first. A target at or below the freezing point gets no ready time: the drink would start to
+freeze before reaching it, and the model stops at the freezing point without following ice
+growth.
 
 ## Serving temperatures
 
@@ -205,18 +212,28 @@ glass. [`serving.py`, `data/beverages.json`]
 
 ## Known biases and limits
 
-- Bath and fridge predictions use no fitted number. Ice water, salt-ice and fridges land within
-  13-19 % of SINTEF and Schulze Grachtrup; see `docs/validation.md`.
-- 8 °C water baths come out 32-46 % slow. Natural convection in water near its density maximum
+- Bath and fridge predictions use no fitted number. SINTEF's ice water and salt-ice come out
+  7-11 % slow and fridges 15-16 % fast; see `docs/validation.md`.
+- 8 °C water baths come out 33-46 % slow. Natural convection in water near its density maximum
   is weak in the model; the measured baths may have been mixed by handling.
-- Baths are held at a constant temperature. A small ice-salt bath warms as it absorbs heat, so
-  the model is too fast there (−58 % against Schulze Grachtrup's bath of about 0.5 L of ice and
-  0.25 kg of salt).
+- Schulze Grachtrup's baths come out fast: −19 % in ice water and −61 % in a water-ice-salt bath
+  that undissolved salt holds near −21 °C, so bath warming does not explain it. Their bottle sat
+  in packed ice cubes; the model uses convection in open liquid.
+- A bath warms only when it has stated amounts (a `size` preset or `finite_bath`); the default
+  holds its temperature. The size presets are assumptions.
+- Near 4 °C the water-film buoyancy uses the largest density difference across the film. It
+  ignores the weaker heat transfer when buoyancy reverses inside the film (Carey, Gebhart &
+  Mollendorf 1980), so convection there is overstated.
 - Home freezers with bottles: +20 % and +39 % against SINTEF and Schulze Grachtrup, with assumed
   bottle dimensions in both.
+- Each freezer preset's placement factor and assumed air speed cannot be separated: the fit to
+  one run per preset fixes only their combined effect. The three wrapped runs that test the fit
+  come from the same study and freezer.
 - The drink is one well-mixed node. A center thermocouple, as in all three sources, reads warmer
   than the mean once the drink stratifies near 4 °C.
-- Wet towel: matched two of three wrapped runs and was 25 % fast in front of a fan.
+- Lying versus upright compares one container alone; neighbours and shelf contact are not modelled.
+- Wet towel: matched two of three wrapped runs and was 25 % fast in front of a fan. SINTEF reports
+  that wet paper made no difference in their freezer, without numbers.
 - No shelf contact, no stacking, no door openings, no spinning, no snow.
 
 ## Sources

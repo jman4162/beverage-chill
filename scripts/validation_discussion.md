@@ -17,16 +17,20 @@ The wet-towel runs use the same fitted placement factors and towel inputs fixed 
 comparison. The model matches the two low-airflow runs (−1 %, +2 %) and is 25 % fast in front of
 the fan, where Butts & Murillo measured almost no towel benefit. See the wet-towel page.
 
-Bath and fridge cases use no fitted number. Ice water, salt-ice and the fridge land within 13-19 %.
-Two groups miss by more:
+Bath and fridge cases use no fitted number. SINTEF's ice water and salt-ice come out 7-11 % slow
+and both fridge runs 15-16 % fast. Two groups miss by more:
 
-- 8 °C water baths (+32 %, +46 %). Water near 4-8 °C barely changes density with temperature, so
+- 8 °C water baths (+33 %, +46 %). Water near 4-8 °C barely changes density with temperature, so
   the model's buoyancy-driven convection is weak there. The measured baths cooled faster; they may
   have been stirred or mixed by handling, which the model does not include.
-- Schulze Grachtrup's water-ice-salt bath (−58 %). Their bath held about 0.5 L of ice and 0.25 kg of
-  salt around a 0.5 L bottle. A bath that small warms as it absorbs the bottle's heat, and the model
-  holds bath temperature constant, so it predicts too fast a cool-down. Their measured ice-salt time
-  (8.3 min) is only 1.7 times faster than their ice water, against 4.7 times in SINTEF's larger bath.
+- Schulze Grachtrup's baths (−19 % ice water, −61 % water-ice-salt). Both come out fast, while
+  SINTEF's baths, with 5 L of liquid, come out slow. The water-ice-salt bath now runs as a finite
+  bath, which rules out bath warming as the cause: 0.25 kg of salt is more than its 0.48 kg of
+  water and ice can dissolve at the eutectic, so undissolved salt holds the bath at −21.2 °C, near
+  the −20 °C they report. Their bottle sat in packed ice cubes with water only in the gaps, and
+  the model uses convection in open liquid. Liquid moving through a packed bed of cubes would
+  carry less heat, but no data here tests that. Their measured water-ice-salt time (8.3 min) is
+  only 1.7 times faster than their ice water, against 4.7 times in SINTEF's larger bath.
 
 These errors are locked in `tests/golden/validation_errors.json` so a code change that moves them
 shows up in the test suite. They are not tuned away.

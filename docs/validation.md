@@ -17,7 +17,7 @@ error means the model cools the drink faster than the experiment did.
 |---|---|---|---|---|---|
 | bm-restricted-unwrapped | Butts & Murillo 2023 | glass bottle, walk-in freezer, lidded bin (no airflow), unwrapped | 74.1 | 74.1 | +0% |
 | bm-typical-unwrapped | Butts & Murillo 2023 | glass bottle, walk-in freezer, on the floor (low airflow), unwrapped | 50.9 | 50.9 | +0% |
-| bm-fan-unwrapped | Butts & Murillo 2023 | glass bottle, walk-in freezer, in line with the fan (high airflow), unwrapped | 23.0 | 23.0 | -0% |
+| bm-fan-unwrapped | Butts & Murillo 2023 | glass bottle, walk-in freezer, in line with the fan (high airflow), unwrapped | 23.0 | 23.0 | +0% |
 
 Median absolute error: 0% over 3 cases.
 
@@ -38,17 +38,17 @@ Median absolute error: 11% over 6 cases.
 
 | Case | Source | Setup | Measured (min) | Model (min) | Error |
 |---|---|---|---|---|---|
-| sintef-can-icewater | SINTEF (Thinn) 2025 | 330 mL can, ice water | 11.2 | 13.0 | +16% |
-| sintef-can-saltice | SINTEF (Thinn) 2025 | 330 mL can, salt-ice water -16 °C | 2.4 | 2.9 | +19% |
+| sintef-can-icewater | SINTEF (Thinn) 2025 | 330 mL can, ice water | 11.2 | 12.0 | +7% |
+| sintef-can-saltice | SINTEF (Thinn) 2025 | 330 mL can, salt-ice water -16 °C | 2.4 | 2.7 | +11% |
 | sintef-can-fridge | SINTEF (Thinn) 2025 | 330 mL can, fridge 4 °C, to 9 °C | 161.8 | 136.5 | -16% |
-| sintef-can-water8 | SINTEF (Thinn) 2025 | 330 mL can, 8 °C water bath, to 9 °C | 15.9 | 21.1 | +32% |
-| sintef-bottle-icewater | SINTEF (Thinn) 2025 | 1.5 L bottle, ice water | 23.6 | 27.9 | +18% |
+| sintef-can-water8 | SINTEF (Thinn) 2025 | 330 mL can, 8 °C water bath, to 9 °C | 15.9 | 21.1 | +33% |
+| sintef-bottle-icewater | SINTEF (Thinn) 2025 | 1.5 L bottle, ice water | 23.6 | 25.8 | +9% |
 | sintef-bottle-fridge | SINTEF (Thinn) 2025 | 1.5 L bottle, fridge 4 °C, to 9 °C | 265.4 | 225.0 | -15% |
 | sintef-bottle-water8 | SINTEF (Thinn) 2025 | 1.5 L bottle, 8 °C water bath, to 9 °C | 31.4 | 45.8 | +46% |
-| sg-icewater | Schulze Grachtrup et al. 2017 | 0.5 L glass bottle, ice water | 14.5 | 12.7 | -13% |
-| sg-water-ice-salt | Schulze Grachtrup et al. 2017 | 0.5 L glass bottle, water-ice-salt -20 °C | 8.3 | 3.5 | -58% |
+| sg-icewater | Schulze Grachtrup et al. 2017 | 0.5 L glass bottle, ice water | 14.5 | 11.8 | -19% |
+| sg-water-ice-salt | Schulze Grachtrup et al. 2017 | 0.5 L glass bottle, water-ice-salt -20 °C | 8.3 | 3.2 | -61% |
 
-Median absolute error: 18% over 9 cases.
+Median absolute error: 16% over 9 cases.
 
 ## Reading the misses
 
@@ -68,16 +68,20 @@ The wet-towel runs use the same fitted placement factors and towel inputs fixed 
 comparison. The model matches the two low-airflow runs (−1 %, +2 %) and is 25 % fast in front of
 the fan, where Butts & Murillo measured almost no towel benefit. See the wet-towel page.
 
-Bath and fridge cases use no fitted number. Ice water, salt-ice and the fridge land within 13-19 %.
-Two groups miss by more:
+Bath and fridge cases use no fitted number. SINTEF's ice water and salt-ice come out 7-11 % slow
+and both fridge runs 15-16 % fast. Two groups miss by more:
 
-- 8 °C water baths (+32 %, +46 %). Water near 4-8 °C barely changes density with temperature, so
+- 8 °C water baths (+33 %, +46 %). Water near 4-8 °C barely changes density with temperature, so
   the model's buoyancy-driven convection is weak there. The measured baths cooled faster; they may
   have been stirred or mixed by handling, which the model does not include.
-- Schulze Grachtrup's water-ice-salt bath (−58 %). Their bath held about 0.5 L of ice and 0.25 kg of
-  salt around a 0.5 L bottle. A bath that small warms as it absorbs the bottle's heat, and the model
-  holds bath temperature constant, so it predicts too fast a cool-down. Their measured ice-salt time
-  (8.3 min) is only 1.7 times faster than their ice water, against 4.7 times in SINTEF's larger bath.
+- Schulze Grachtrup's baths (−19 % ice water, −61 % water-ice-salt). Both come out fast, while
+  SINTEF's baths, with 5 L of liquid, come out slow. The water-ice-salt bath now runs as a finite
+  bath, which rules out bath warming as the cause: 0.25 kg of salt is more than its 0.48 kg of
+  water and ice can dissolve at the eutectic, so undissolved salt holds the bath at −21.2 °C, near
+  the −20 °C they report. Their bottle sat in packed ice cubes with water only in the gaps, and
+  the model uses convection in open liquid. Liquid moving through a packed bed of cubes would
+  carry less heat, but no data here tests that. Their measured water-ice-salt time (8.3 min) is
+  only 1.7 times faster than their ice water, against 4.7 times in SINTEF's larger bath.
 
 These errors are locked in `tests/golden/validation_errors.json` so a code change that moves them
 shows up in the test suite. They are not tuned away.
